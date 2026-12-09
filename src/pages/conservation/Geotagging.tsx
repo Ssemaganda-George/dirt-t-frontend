@@ -274,8 +274,9 @@ const GeotaggingPage = () => {
   const formatAgeText = (plantedOn: string | Date) => {
     const planted = new Date(plantedOn);
     if (Number.isNaN(planted.getTime())) return 'Unknown';
-    const diff = now - planted.getTime();
+    const diff = Math.max(0, now - planted.getTime());
     const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (totalDays === 0) return 'Just planted';
     const years = Math.floor(totalDays / 365.25);
     const months = Math.floor((totalDays - years * 365.25) / 30.44);
     const days = totalDays - Math.floor(years * 365.25) - Math.floor(months * 30.44);
@@ -696,6 +697,7 @@ const GeotaggingPage = () => {
                   No photos available for this tree yet.
                 </div>
               )}
+              <p className="bg-emerald-100 text-emerald-700 px-3 py-2 rounded mb-3 text-sm font-medium">✅ Tree successfully planted!</p>
               <p><strong>ID:</strong> {selectedTree.external_id || selectedTree.id}</p>
               <p><strong>Planted By:</strong> {selectedTree.planted_by}</p>
               <p><strong>Planted On:</strong> {new Date(selectedTree.planted_on).toLocaleDateString()}</p>
