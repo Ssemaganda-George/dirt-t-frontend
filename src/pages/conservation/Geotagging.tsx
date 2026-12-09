@@ -395,7 +395,17 @@ const GeotaggingPage = () => {
               </button>
               <button
                 className="px-3 py-1 md:px-5 md:py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-base font-medium rounded-md"
-                onClick={() => setShowAddTree(true)}
+                onClick={() => {
+                  if (!userLocation) {
+                    alert('Please enable location access to add a tree.');
+                    return;
+                  }
+                  const lat = userLocation[0].toFixed(6);
+                  const lng = userLocation[1].toFixed(6);
+                  setNewLatitude(lat);
+                  setNewLongitude(lng);
+                  setShowAddTree(true);
+                }}
               >
                 Plant Tree
               </button>
@@ -712,7 +722,7 @@ const GeotaggingPage = () => {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="grid gap-3">
-              <label className="text-sm">Species</label>
+              <label className="text-sm">Tree Species</label>
               <input value={newSpecies} onChange={(e) => setNewSpecies(e.target.value)} className="border rounded px-3 py-2" />
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
@@ -818,6 +828,11 @@ const GeotaggingPage = () => {
               <div className="flex flex-col sm:flex-row gap-2 mt-4">
                 <button
                   onClick={async () => {
+                    // auto-fill coordinates from user location if empty
+                    if (userLocation && (!newLatitude || !newLongitude)) {
+                      setNewLatitude(userLocation[0].toFixed(6));
+                      setNewLongitude(userLocation[1].toFixed(6));
+                    }
                     // validate
                     const lat = parseFloat(newLatitude);
                     const lng = parseFloat(newLongitude);
@@ -826,7 +841,10 @@ const GeotaggingPage = () => {
                       return;
                     }
                     const id = `TREE-${String(Date.now()).slice(-6)}`;
-                    const plantedIso = newPlantedOn ? new Date(newPlantedOn).toISOString() : new Date().toISOString();
+                    const now = new Date();
+                    const nowStr = now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
+                    setNewPlantedOn(nowStr);
+                    const plantedIso = new Date(nowStr).toISOString();
 
                     // optimistic tree object for UI
                     const newTree: any = {
@@ -907,7 +925,7 @@ const GeotaggingPage = () => {
                   }}
                   className="bg-green-600 text-white rounded px-4 py-3 w-full sm:w-auto"
                 >
-                  Add Tree
+                  Save Tree
                 </button>
                 <button onClick={() => setShowAddTree(false)} className="border rounded px-4 py-3 w-full sm:w-auto">Cancel</button>
               </div>
