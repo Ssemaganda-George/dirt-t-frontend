@@ -824,7 +824,6 @@ const GeotaggingPage = () => {
                     setSelectedTree(newTree);
                     setMapCenter([lat, lng]);
                     setMapZoom(15);
-                    setShowAddTree(false);
 
                     // attempt to persist to Supabase
                     try {
@@ -865,6 +864,7 @@ const GeotaggingPage = () => {
                         // replace optimistic entry with inserted row (has UUID id)
                         setAllTrees(prev => [inserted, ...prev.filter(p => p.id !== newTree.id)]);
                         setSelectedTree(inserted);
+                        setShowAddTree(false);
                         setSuccessMsg('Tree submitted — awaiting admin approval.');
                         setTimeout(() => setSuccessMsg(''), 6000);
                       }
