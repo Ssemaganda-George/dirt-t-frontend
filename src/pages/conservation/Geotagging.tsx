@@ -145,10 +145,17 @@ const GeotaggingPage = () => {
   const [newLatitude, setNewLatitude] = useState('');
   const [newLongitude, setNewLongitude] = useState('');
   const [newPlantedBy, setNewPlantedBy] = useState('');
-  const [newPlantedOn, setNewPlantedOn] = useState(() => {
-    const now = new Date();
-    return now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
-  });
+
+  const formatDateTimeLocal = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const h = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${y}-${m}-${day}T${h}:${min}`;
+  };
+
+  const [newPlantedOn, setNewPlantedOn] = useState(() => formatDateTimeLocal(new Date()));
   const [newTeamId, setNewTeamId] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [isPickingLocation, setIsPickingLocation] = useState(false);
@@ -158,6 +165,7 @@ const GeotaggingPage = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [now, setNow] = useState(Date.now());
+
   const mapRef = useRef<L.Map | null>(null);
   const autoCenteredRef = useRef(false);
   const approvedTrees = React.useMemo(() => {
@@ -405,8 +413,7 @@ const GeotaggingPage = () => {
                   const lng = userLocation[1].toFixed(6);
                   setNewLatitude(lat);
                   setNewLongitude(lng);
-                  const now = new Date();
-                  setNewPlantedOn(now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5));
+                  setNewPlantedOn(formatDateTimeLocal(new Date()));
                   setShowAddTree(true);
                 }}
               >
@@ -697,7 +704,7 @@ const GeotaggingPage = () => {
                   No photos available for this tree yet.
                 </div>
               )}
-              <p className="bg-emerald-100 text-emerald-700 px-3 py-2 rounded mb-3 text-sm font-medium">✅ Tree successfully planted!</p>
+              <p className="bg-emerald-100 text-emerald-700 px-3 py-2 rounded mb-3 text-sm font-medium">✅ Tree successfully Mapped, awaiting Admin approval</p>
               <p><strong>ID:</strong> {selectedTree.external_id || selectedTree.id}</p>
               <p><strong>Planted By:</strong> {selectedTree.planted_by}</p>
               <p><strong>Planted On:</strong> {new Date(selectedTree.planted_on).toLocaleDateString()}</p>
@@ -819,10 +826,7 @@ const GeotaggingPage = () => {
                   />
                   <button
                     type="button"
-                    onClick={() => setNewPlantedOn(() => {
-                      const now = new Date();
-                      return now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
-                    })}
+                    onClick={() => setNewPlantedOn(() => formatDateTimeLocal(new Date()))}
                     className="absolute right-0 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 ml-2"
                     aria-label="Refresh time"
                   >
@@ -850,9 +854,9 @@ const GeotaggingPage = () => {
                     }
                     const id = `TREE-${String(Date.now()).slice(-6)}`;
                     const now = new Date();
-                    const nowStr = now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
+                    const nowStr = formatDateTimeLocal(now);
                     setNewPlantedOn(nowStr);
-                    const plantedIso = new Date(nowStr).toISOString();
+                    const plantedIso = nowStr;
 
                     // optimistic tree object for UI
                     const newTree: any = {
@@ -915,7 +919,7 @@ const GeotaggingPage = () => {
                         setAllTrees(prev => [inserted, ...prev.filter(p => p.id !== newTree.id)]);
                         setSelectedTree(inserted);
                         setShowAddTree(false);
-                        setSuccessMsg('Tree submitted — awaiting admin approval.');
+                        setSuccessMsg('Tree successfully Mapped, awaiting Admin approval.');
                         setTimeout(() => setSuccessMsg(''), 6000);
                       }
                     } catch (err) {
