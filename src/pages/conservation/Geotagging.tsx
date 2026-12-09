@@ -404,6 +404,8 @@ const GeotaggingPage = () => {
                   const lng = userLocation[1].toFixed(6);
                   setNewLatitude(lat);
                   setNewLongitude(lng);
+                  const now = new Date();
+                  setNewPlantedOn(now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5));
                   setShowAddTree(true);
                 }}
               >
