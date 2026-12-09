@@ -149,9 +149,12 @@ const GeotaggingPage = () => {
     const now = new Date();
     return now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
   });
+  const [newTeamId, setNewTeamId] = useState('');
+  const [newEmail, setNewEmail] = useState('');
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [newImagePreviews, setNewImagePreviews] = useState<string[]>([]);
   const [newImageFiles, setNewImageFiles] = useState<File[]>([]);
+  const [teams, setTeams] = useState<{ id: string; name: string }[]>([]);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [now, setNow] = useState(Date.now());
@@ -221,7 +224,13 @@ const GeotaggingPage = () => {
       }
     };
 
+    const fetchTeams = async () => {
+      const { data } = await supabase.from('teams').select('id, name').order('name');
+      if (data) setTeams(data as any[]);
+    };
+
     fetchTrees();
+    fetchTeams();
     const interval = setInterval(fetchTrees, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -768,8 +777,21 @@ const GeotaggingPage = () => {
                 )}
               </div>
               
-              <label className="text-sm">Planted By</label>
+              <label className="text-sm">Select Team</label>
+              <select
+                value={newTeamId}
+                onChange={(e) => setNewTeamId(e.target.value)}
+                className="border rounded px-3 py-2 w-full"
+              >
+                <option value="">No team</option>
+                {teams.map((team) => (
+                  <option key={team.id} value={team.id}>{team.name}</option>
+                ))}
+              </select>
+              <label className="text-sm">Your Name/Names</label>
               <input value={newPlantedBy} onChange={(e) => setNewPlantedBy(e.target.value)} className="border rounded px-3 py-2" />
+              <label className="text-sm">Your email (Optional)</label>
+              <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="border rounded px-3 py-2" type="email" />
               <label className="text-sm">Planted On</label>
               <div className="relative">
                 <input
@@ -849,6 +871,8 @@ const GeotaggingPage = () => {
                         latitude: lat,
                         longitude: lng,
                         planted_by: newPlantedBy || 'Community',
+                        email: newEmail || null,
+                        team_id: newTeamId || null,
                         planted_on: plantedIso,
                         images: uploadedUrls.length > 0 ? uploadedUrls : [],
                         approved: false

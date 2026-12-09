@@ -98,6 +98,7 @@ const navigation = [
     category: 'Conservation',
     items: [
       { labelKey: 'trees', href: '/admin/conservation/trees', icon: TreePine },
+      { labelKey: 'teams', href: '/admin/conservation/teams', icon: Users },
       { labelKey: 'commercial', href: '/admin/conservation/commercial', icon: Coins }
     ]
   },

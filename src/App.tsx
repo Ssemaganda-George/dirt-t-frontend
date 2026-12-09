@@ -63,6 +63,7 @@ const HeroVideoManager = lazy(() => import('./pages/admin/HeroVideoManager'))
 const AdminVendorMessages = lazy(() => import('./pages/vendor/AdminVendorMessages'))
 const Partnerships = lazy(() => import('./pages/admin/Partnerships'))
 const AdminConservationTrees = lazy(() => import('./pages/admin/conservation/Trees').then(m => ({ default: m.default })))
+const AdminConservationTeams = lazy(() => import('./pages/admin/conservation/Teams').then(m => ({ default: m.default })))
 const AdminConservationCommercial = lazy(() => import('./pages/admin/ConservationCommercial'))
 
 // Create Safari Page
@@ -344,6 +345,7 @@ function App() {
             <Route path="tickets" element={<AdminTickets />} />
             <Route path="partnerships" element={<Partnerships />} />
             <Route path="conservation/trees" element={<AdminConservationTrees />} />
+            <Route path="conservation/teams" element={<AdminConservationTeams />} />
             <Route path="conservation/commercial" element={<AdminConservationCommercial />} />
             <Route path="wallets" element={<Transactions />} />
             <Route path="vendors" element={<AdminVendors />} />

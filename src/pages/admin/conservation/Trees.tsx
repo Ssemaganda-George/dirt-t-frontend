@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../../lib/supabaseClient';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -10,6 +11,8 @@ type Tree = {
   latitude: number;
   longitude: number;
   planted_by?: string;
+  email?: string;
+  team_id?: string;
   planted_on?: string;
   images?: string[];
   approved?: boolean;
@@ -23,6 +26,7 @@ const AdminConservationTrees = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [search, setSearch] = useState('');
+  const navigate = useNavigate();
   const [approvedFilter, setApprovedFilter] = useState<'all'|'approved'|'unapproved'>('all');
   const [speciesFilter, setSpeciesFilter] = useState('');
   const [dateFrom, setDateFrom] = useState<string>('');
@@ -51,7 +55,12 @@ const AdminConservationTrees = () => {
     setLoading(false);
   };
 
-  useEffect(() => { fetchTrees(); }, []);
+  const fetchTeams = async () => {
+    const { data } = await supabase.from('teams').select('id, name').order('name');
+    if (data) setAddTeams(data as any[]);
+  };
+
+  useEffect(() => { fetchTrees(); fetchTeams(); }, []);
 
   const uniqueSpecies = Array.from(new Set(trees.map(t => t.species).filter(Boolean)));
 
@@ -155,8 +164,11 @@ const AdminConservationTrees = () => {
   const [addLongitude, setAddLongitude] = useState('');
   const [addPlantedBy, setAddPlantedBy] = useState('');
   const [addPlantedOn, setAddPlantedOn] = useState('');
+  const [addTeamId, setAddTeamId] = useState('');
+  const [addEmail, setAddEmail] = useState('');
   const [addFiles, setAddFiles] = useState<File[]>([]);
   const [addPreviews, setAddPreviews] = useState<string[]>([]);
+  const [addTeams, setAddTeams] = useState<{ id: string; name: string }[]>([]);
   const [addPickingLocation, setAddPickingLocation] = useState(false);
   const [addMarkerPos, setAddMarkerPos] = useState<[number, number] | null>(null);
   const [bookingSearch, setBookingSearch] = useState('');
@@ -302,6 +314,8 @@ const AdminConservationTrees = () => {
         latitude: lat,
         longitude: lng,
         planted_by: addPlantedBy || 'Admin',
+        email: addEmail || null,
+        team_id: addTeamId || null,
         planted_on: plantedIso,
         images: uploadedUrls,
         booking_id: bookingIdToSave,
@@ -468,6 +482,7 @@ const AdminConservationTrees = () => {
         <button onClick={() => { setSearch(''); setApprovedFilter('all'); setSpeciesFilter(''); setDateFrom(''); setDateTo(''); }} className="ml-2 px-3 py-2 bg-gray-200 rounded">Reset</button>
         <button onClick={() => fetchTrees()} className="ml-2 px-3 py-2 bg-green-600 text-white rounded">Refresh</button>
         <button onClick={openAddModal} className="ml-2 px-3 py-2 bg-indigo-600 text-white rounded">Add Tree</button>
+        <button onClick={() => navigate('/admin/conservation/teams')} className="ml-2 px-3 py-2 bg-blue-600 text-white rounded">Teams</button>
       </div>
 
       {loading ? <div>Loading…</div> : (
@@ -479,6 +494,8 @@ const AdminConservationTrees = () => {
                 <th className="p-2">Species</th>
                 <th className="p-2">Coords</th>
                 <th className="p-2">Planted By</th>
+                <th className="p-2">Team</th>
+                <th className="p-2">Email</th>
                 <th className="p-2">Planted On</th>
                 <th className="p-2">Images</th>
                 <th className="p-2">Approved</th>
@@ -495,6 +512,8 @@ const AdminConservationTrees = () => {
                   <td className="p-2 align-top">{t.species}</td>
                   <td className="p-2 align-top">{t.latitude?.toFixed(6)}, {t.longitude?.toFixed(6)}</td>
                   <td className="p-2 align-top">{t.planted_by}</td>
+                  <td className="p-2 align-top">{t.team_id ? addTeams.find((x: { id: string }) => x.id === t.team_id)?.name || 'Unknown' : '—'}</td>
+                  <td className="p-2 align-top">{t.email || '—'}</td>
                   <td className="p-2 align-top">{t.planted_on ? new Date(t.planted_on).toLocaleString() : ''}</td>
                   <td className="p-2 align-top">
                     {Array.isArray(t.images) && t.images.length > 0 ? (
@@ -622,6 +641,19 @@ const AdminConservationTrees = () => {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Planted By</label>
                   <input value={addPlantedBy} onChange={e => setAddPlantedBy(e.target.value)} className="w-full border rounded px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <input value={addEmail} onChange={e => setAddEmail(e.target.value)} className="w-full border rounded px-3 py-2" type="email" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Team</label>
+                  <select value={addTeamId} onChange={e => setAddTeamId(e.target.value)} className="w-full border rounded px-3 py-2">
+                    <option value="">No team</option>
+                    {addTeams.map((team) => (
+                      <option key={team.id} value={team.id}>{team.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
