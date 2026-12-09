@@ -724,41 +724,43 @@ const GeotaggingPage = () => {
             <div className="grid gap-3">
               <label className="text-sm">Tree Species</label>
               <input value={newSpecies} onChange={(e) => setNewSpecies(e.target.value)} className="border rounded px-3 py-2" />
-              <div className="grid md:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-sm">Latitude</label>
-                  <input value={newLatitude} onChange={(e) => setNewLatitude(e.target.value)} className="border rounded px-3 py-2 w-full" />
+              <div className="hidden">
+                <div className="grid md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-sm">Latitude</label>
+                    <input value={newLatitude} onChange={(e) => setNewLatitude(e.target.value)} className="border rounded px-3 py-2 w-full" />
+                  </div>
+                  <div>
+                    <label className="text-sm">Longitude</label>
+                    <input value={newLongitude} onChange={(e) => setNewLongitude(e.target.value)} className="border rounded px-3 py-2 w-full" />
+                  </div>
                 </div>
-                <div>
-                  <label className="text-sm">Longitude</label>
-                  <input value={newLongitude} onChange={(e) => setNewLongitude(e.target.value)} className="border rounded px-3 py-2 w-full" />
+                <div className="mt-2 flex flex-wrap gap-2 items-center">
+                  <button
+                    onClick={() => {
+                      if (!('geolocation' in navigator)) {
+                        alert('Geolocation is not available in this browser.');
+                        return;
+                      }
+                      setIsPickingLocation(true);
+                      navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude.toFixed(6);
+                        const lng = pos.coords.longitude.toFixed(6);
+                        setNewLatitude(String(lat));
+                        setNewLongitude(String(lng));
+                        setIsPickingLocation(false);
+                      }, (err) => {
+                        console.error('Geolocation error', err);
+                        alert('Unable to retrieve location. Please allow location access and try again.');
+                        setIsPickingLocation(false);
+                      }, { enableHighAccuracy: true, timeout: 20000 });
+                    }}
+                    className="px-3 py-2 rounded bg-emerald-700 text-white"
+                  >
+                    {isPickingLocation ? 'Picking…' : 'Use current location'}
+                  </button>
+                  <button onClick={() => { setNewLatitude(''); setNewLongitude(''); }} className="px-3 py-2 rounded border">Clear</button>
                 </div>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-2 items-center">
-                <button
-                  onClick={() => {
-                    if (!('geolocation' in navigator)) {
-                      alert('Geolocation is not available in this browser.');
-                      return;
-                    }
-                    setIsPickingLocation(true);
-                    navigator.geolocation.getCurrentPosition((pos) => {
-                      const lat = pos.coords.latitude.toFixed(6);
-                      const lng = pos.coords.longitude.toFixed(6);
-                      setNewLatitude(String(lat));
-                      setNewLongitude(String(lng));
-                      setIsPickingLocation(false);
-                    }, (err) => {
-                      console.error('Geolocation error', err);
-                      alert('Unable to retrieve location. Please allow location access and try again.');
-                      setIsPickingLocation(false);
-                    }, { enableHighAccuracy: true, timeout: 20000 });
-                  }}
-                  className="px-3 py-2 rounded bg-emerald-700 text-white"
-                >
-                  {isPickingLocation ? 'Picking…' : 'Use current location'}
-                </button>
-                <button onClick={() => { setNewLatitude(''); setNewLongitude(''); }} className="px-3 py-2 rounded border">Clear</button>
               </div>
               <div className="mt-2">
                 <label className="text-sm">Images (optional)</label>
@@ -802,27 +804,29 @@ const GeotaggingPage = () => {
               <input value={newPlantedBy} onChange={(e) => setNewPlantedBy(e.target.value)} className="border rounded px-3 py-2" />
               <label className="text-sm">Your email (Optional)</label>
               <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="border rounded px-3 py-2" type="email" />
-              <label className="text-sm">Planted On</label>
-              <div className="relative">
-                <input
-                  type="datetime-local"
-                  value={newPlantedOn}
-                  onChange={(e) => setNewPlantedOn(e.target.value)}
-                  className="border rounded px-3 py-2 min-w-0 pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setNewPlantedOn(() => {
-                    const now = new Date();
-                    return now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
-                  })}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 ml-2"
-                  aria-label="Refresh time"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M13 9V3L4 12h7v6l9-11h-7z"/>
-                  </svg>
-                </button>
+              <div className="hidden">
+                <label className="text-sm">Planted On</label>
+                <div className="relative">
+                  <input
+                    type="datetime-local"
+                    value={newPlantedOn}
+                    onChange={(e) => setNewPlantedOn(e.target.value)}
+                    className="border rounded px-3 py-2 min-w-0 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setNewPlantedOn(() => {
+                      const now = new Date();
+                      return now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
+                    })}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 ml-2"
+                    aria-label="Refresh time"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M13 9V3L4 12h7v6l9-11h-7z"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 mt-4">
