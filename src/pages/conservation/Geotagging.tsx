@@ -145,7 +145,10 @@ const GeotaggingPage = () => {
   const [newLatitude, setNewLatitude] = useState('');
   const [newLongitude, setNewLongitude] = useState('');
   const [newPlantedBy, setNewPlantedBy] = useState('');
-  const [newPlantedOn, setNewPlantedOn] = useState('');
+  const [newPlantedOn, setNewPlantedOn] = useState(() => {
+    const now = new Date();
+    return now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
+  });
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [newImagePreviews, setNewImagePreviews] = useState<string[]>([]);
   const [newImageFiles, setNewImageFiles] = useState<File[]>([]);
@@ -768,12 +771,27 @@ const GeotaggingPage = () => {
               <label className="text-sm">Planted By</label>
               <input value={newPlantedBy} onChange={(e) => setNewPlantedBy(e.target.value)} className="border rounded px-3 py-2" />
               <label className="text-sm">Planted On</label>
-              <input
-                type="datetime-local"
-                value={newPlantedOn}
-                onChange={(e) => setNewPlantedOn(e.target.value)}
-                className="border rounded px-3 py-2 min-w-0"
-              />
+              <div className="relative">
+                <input
+                  type="datetime-local"
+                  value={newPlantedOn}
+                  onChange={(e) => setNewPlantedOn(e.target.value)}
+                  className="border rounded px-3 py-2 min-w-0 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setNewPlantedOn(() => {
+                    const now = new Date();
+                    return now.toISOString().split('T')[0] + 'T' + now.toTimeString().substring(0, 5);
+                  })}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 ml-2"
+                  aria-label="Refresh time"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M13 9V3L4 12h7v6l9-11h-7z"/>
+                  </svg>
+                </button>
+              </div>
 
               <div className="flex flex-col sm:flex-row gap-2 mt-4">
                 <button
