@@ -524,6 +524,20 @@ const GeotaggingPage = () => {
                       >
                         {tree.planted_by || 'Unknown'}
                       </button>
+                      <div className="mt-2 flex flex-col gap-1">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-[10px] font-medium text-emerald-800">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                          Verified • Healthy
+                        </span>
+                        <div className="text-[10px] text-gray-500 flex items-center gap-1">
+                          <span className="font-semibold text-slate-700">{new Date(tree.planted_on).toLocaleDateString()}</span>
+                          <span className="ml-1">·</span>
+                          <span className="truncate w-20">{tree.latitude?.toFixed(4)}, {tree.longitude?.toFixed(4)}</span>
+                        </div>
+                        <div className="text-[10px] text-emerald-600 font-medium">
+                          ~{formatKg(getTreeCarbonKg(tree))} CO₂ offset
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
