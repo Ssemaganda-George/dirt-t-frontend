@@ -162,8 +162,30 @@ const GeotaggingPage = () => {
   const [newImagePreviews, setNewImagePreviews] = useState<string[]>([]);
   const [newImageFiles, setNewImageFiles] = useState<File[]>([]);
   const [teams, setTeams] = useState<{ id: string; name: string }[]>([]);
+  const [locationNames, setLocationNames] = useState<Record<string, string>>({});
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Reverse geocoding cache: "lat,lng" -> location name
+  const [locationCache, setLocationCache] = useState<Record<string, string>>({});
+
+  const reverseGeocode = async (lat: number, lng: number): Promise<string> => {
+    const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+    if (locationCache[key]) return locationCache[key];
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&accept-language=en`,
+        { headers: { Accept: 'application/json' } }
+      );
+      const data = await res.json();
+      // Prefer specific named places (buildings, pois) over generic roads/areas
+      const name = data?.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      setLocationCache(prev => ({ ...prev, [key]: name }));
+      return name;
+    } catch (e) {
+      return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    }
+  };
 
   const mapRef = useRef<L.Map | null>(null);
   const autoCenteredRef = useRef(false);
@@ -236,8 +258,20 @@ const GeotaggingPage = () => {
       if (data) setTeams(data as any[]);
     };
 
+    const fetchLocationNames = async () => {
+      const names: Record<string, string> = {};
+      for (const tree of allTrees) {
+        if (tree.latitude && tree.longitude) {
+          const name = await reverseGeocode(tree.latitude, tree.longitude);
+          names[tree.id] = name;
+        }
+      }
+      setLocationNames(names);
+    };
+
     fetchTrees();
     fetchTeams();
+    fetchLocationNames();
     const interval = setInterval(fetchTrees, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -532,10 +566,13 @@ const GeotaggingPage = () => {
                         <div className="text-[10px] text-gray-500 flex items-center gap-1">
                           <span className="font-semibold text-slate-700">{new Date(tree.planted_on).toLocaleDateString()}</span>
                           <span className="ml-1">·</span>
-                          <span className="truncate w-20">{tree.latitude?.toFixed(4)}, {tree.longitude?.toFixed(4)}</span>
+                          <span className="truncate w-32">{locationNames[tree.id] || `${tree.latitude?.toFixed(4)}, ${tree.longitude?.toFixed(4)}`}</span>
                         </div>
                         <div className="text-[10px] text-emerald-600 font-medium">
                           ~{formatKg(getTreeCarbonKg(tree))} CO₂ offset
+                        </div>
+                        <div className="text-[10px] text-gray-600 font-medium">
+                          {formatAgeText(tree.planted_on)} old
                         </div>
                       </div>
                     </div>
@@ -641,7 +678,7 @@ const GeotaggingPage = () => {
                   <p><strong>Planted On:</strong> {new Date(tree.planted_on).toLocaleDateString()}</p>
                   <p><strong>Age:</strong> {formatAgeText(tree.planted_on)}</p>
                   <p><strong>Carbon Reduced:</strong> {formatKg(getTreeCarbonKg(tree))}</p>
-                  <p><strong>Location:</strong> {tree.latitude.toFixed(5)}, {tree.longitude.toFixed(5)}</p>
+                  <p><strong>Location:</strong> {locationNames[tree.id] || `${tree.latitude.toFixed(4)}, ${tree.longitude.toFixed(4)}`}</p>
                 </div>
               </Popup>
             </Marker>
@@ -723,7 +760,7 @@ const GeotaggingPage = () => {
               <p><strong>Planted On:</strong> {new Date(selectedTree.planted_on).toLocaleDateString()}</p>
               <p><strong>Age:</strong> {formatAgeText(selectedTree.planted_on)}</p>
               <p><strong>Carbon Reduced:</strong> {formatKg(getTreeCarbonKg(selectedTree))}</p>
-              <p><strong>Location:</strong> {selectedTree.latitude}, {selectedTree.longitude}</p>
+              <p><strong>Location:</strong> {locationNames[selectedTree.id] || `${selectedTree.latitude.toFixed(4)}, ${selectedTree.longitude.toFixed(4)}`}</p>
             </div>
           </div>
         </div>,
