@@ -175,10 +175,10 @@ const GeotaggingPage = () => {
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&accept-language=en`,
-        { headers: { Accept: 'application/json' } }
+        { headers: { 'Accept-Language': 'en', 'User-Agent': 'dirt-trails/1.0' } }
       );
+      if (!res.ok) return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
       const data = await res.json();
-      // Prefer specific named places (buildings, pois) over generic roads/areas
       const name = data?.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
       setLocationCache(prev => ({ ...prev, [key]: name }));
       return name;
@@ -186,6 +186,8 @@ const GeotaggingPage = () => {
       return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     }
   };
+
+
 
   const mapRef = useRef<L.Map | null>(null);
   const autoCenteredRef = useRef(false);
@@ -258,26 +260,30 @@ const GeotaggingPage = () => {
       if (data) setTeams(data as any[]);
     };
 
-    fetchTrees();
-    fetchTeams();
-    const interval = setInterval(fetchTrees, 30000);
+    const fetchLocationNames = async () => {
+      const names: Record<string, string> = {};
+      for (const tree of allTrees) {
+        if (tree.latitude && tree.longitude) {
+          const name = await reverseGeocode(tree.latitude, tree.longitude);
+          names[tree.id] = name;
+        }
+      }
+      setLocationNames(names);
+    };
+
+    const init = async () => {
+      await fetchTrees();
+      await fetchLocationNames();
+      fetchTeams();
+    };
+
+    init();
+    const interval = setInterval(async () => {
+      await fetchTrees();
+      await fetchLocationNames();
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
-
-  const fetchLocationNames = async () => {
-    const names: Record<string, string> = {};
-    for (const tree of allTrees) {
-      if (tree.latitude && tree.longitude) {
-        const name = await reverseGeocode(tree.latitude, tree.longitude);
-        names[tree.id] = name;
-      }
-    }
-    setLocationNames(names);
-  };
-
-  useEffect(() => {
-    fetchLocationNames();
-  }, [allTrees]);
 
   useEffect(() => {
     if (!viewerOpen) return;
