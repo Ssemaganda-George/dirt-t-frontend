@@ -258,23 +258,26 @@ const GeotaggingPage = () => {
       if (data) setTeams(data as any[]);
     };
 
-    const fetchLocationNames = async () => {
-      const names: Record<string, string> = {};
-      for (const tree of allTrees) {
-        if (tree.latitude && tree.longitude) {
-          const name = await reverseGeocode(tree.latitude, tree.longitude);
-          names[tree.id] = name;
-        }
-      }
-      setLocationNames(names);
-    };
-
     fetchTrees();
     fetchTeams();
-    fetchLocationNames();
     const interval = setInterval(fetchTrees, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  const fetchLocationNames = async () => {
+    const names: Record<string, string> = {};
+    for (const tree of allTrees) {
+      if (tree.latitude && tree.longitude) {
+        const name = await reverseGeocode(tree.latitude, tree.longitude);
+        names[tree.id] = name;
+      }
+    }
+    setLocationNames(names);
+  };
+
+  useEffect(() => {
+    fetchLocationNames();
+  }, [allTrees]);
 
   useEffect(() => {
     if (!viewerOpen) return;
@@ -362,12 +365,16 @@ const GeotaggingPage = () => {
       .filter(Boolean)
       .map(normalizeSearchValue);
 
-    const textValues = [tree.species, tree.planted_by]
+    const textValues = [tree.species, tree.planted_by, tree.email]
       .filter(Boolean)
       .map(normalizeSearchValue);
 
+    const teamName = teams.find(t => t.id === tree.team_id)?.name || '';
+    const teamValues = [teamName].filter(Boolean).map(normalizeSearchValue);
+
     return idValues.some(value => value === searchQuery || value.includes(searchQuery))
-      || textValues.some(value => value.includes(searchQuery));
+      || textValues.some(value => value.includes(searchQuery))
+      || teamValues.some(value => value.includes(searchQuery));
   };
 
   const searchQuery = trackingId.trim();
@@ -476,27 +483,28 @@ const GeotaggingPage = () => {
               >
                 Tree Credits
               </button>
-            </div>
-          </div>
-          <div className="flex flex-col items-center md:items-end md:w-1/3 mt-2 md:mt-0">
-            <div className="w-full max-w-xs md:max-w-sm">
-              <label htmlFor="tracking-id" className="block text-xs md:text-base font-semibold mb-1 text-gray-700">Find My Tree</label>
-              <div className="flex gap-1 md:gap-2">
-                <input
-                  id="tracking-id"
-                  placeholder="Tree ID, team, tree name, or booking ID"
-                  value={trackingId}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTrackingId(e.target.value)}
-                  onKeyPress={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && handleTreeIdSearch()}
-                  className="border px-2 py-1 md:px-4 md:py-2 rounded w-full text-xs md:text-base"
-                />
-                <button onClick={() => handleTreeIdSearch()} className="px-2 py-1 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded text-xs md:text-base">Find</button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
+      </div>
       <div className="w-full py-4 relative overflow-hidden">
+        <div className="flex flex-col gap-4 px-2 sm:px-6 md:px-8">
+          <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6">
+            <h2 className="text-lg font-semibold mb-4">Find My Tree</h2>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input
+                id="tracking-id"
+                placeholder="Tree ID, team, tree name, or booking ID"
+                value={trackingId}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTrackingId(e.target.value)}
+                onKeyPress={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && handleTreeIdSearch()}
+                className="border px-4 py-3 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none w-full sm:w-auto"
+              />
+              <button onClick={() => handleTreeIdSearch()} className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium">Find</button>
+              <button type="button" onClick={() => { setTrackingId('DT-000'); handleTreeIdSearch(); }} className="px-4 py-3 text-xs text-slate-500 hover:text-green-600 underline">Try an example: DT-000</button>
+            </div>
+          </div>
+        </div>
         <h2 className="text-lg font-semibold mb-2 px-2">Tourists Planting Trees</h2>
         <div className="relative w-full overflow-x-auto py-2">
           <div className="flex gap-2 px-2">
