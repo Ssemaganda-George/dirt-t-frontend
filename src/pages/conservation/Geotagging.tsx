@@ -314,17 +314,17 @@ const GeotaggingPage = () => {
     const totalSeconds = Math.floor(diff / 1000);
     if (totalSeconds < 60) return 'Just now';
     const totalMinutes = Math.floor(totalSeconds / 60);
-    if (totalMinutes < 60) return `${totalMinutes} min ago`;
+    if (totalMinutes < 60) return `${totalMinutes} min old`;
     const totalHours = Math.floor(totalMinutes / 60);
-    if (totalHours < 24) return `${totalHours} hr${totalHours > 1 ? 's' : ''} ago`;
+    if (totalHours < 24) return `${totalHours} hr${totalHours > 1 ? 's' : ''} old`;
     const totalDays = Math.floor(totalHours / 24);
     const years = Math.floor(totalDays / 365.25);
     const months = Math.floor((totalDays - years * 365.25) / 30.44);
     const days = totalDays - Math.floor(years * 365.25) - Math.floor(months * 30.44);
-    if (years > 1) return `${years} yrs ${months} mos`;
-    if (years === 1) return `${years} yr ${months} mos`;
-    if (months > 0) return `${months} mos ${days} days`;
-    return `${days} days`;
+    if (years > 1) return `${years} yrs ${months} mos old`;
+    if (years === 1) return `${years} yr ${months} mos old`;
+    if (months > 0) return `${months} mos ${days} days old`;
+    return `${days} days old`;
   };
 
   const getTreeCarbonKg = (tree: any) => {
@@ -572,7 +572,7 @@ const GeotaggingPage = () => {
                           ~{formatKg(getTreeCarbonKg(tree))} CO₂ offset
                         </div>
                         <div className="text-[10px] text-gray-600 font-medium">
-                          {formatAgeText(tree.planted_on)} old
+                          {formatAgeText(tree.planted_on)}
                         </div>
                       </div>
                     </div>
