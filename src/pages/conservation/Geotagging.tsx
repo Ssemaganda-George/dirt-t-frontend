@@ -164,7 +164,6 @@ const GeotaggingPage = () => {
   const [teams, setTeams] = useState<{ id: string; name: string }[]>([]);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [now, setNow] = useState(Date.now());
 
   const mapRef = useRef<L.Map | null>(null);
   const autoCenteredRef = useRef(false);
@@ -179,12 +178,12 @@ const GeotaggingPage = () => {
     const totalCarbonKg = approvedTrees.reduce((sum: number, t: any) => {
       const planted = new Date(t.planted_on);
       if (Number.isNaN(planted.getTime())) return sum;
-      const ageYears = Math.max(0, (now - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+      const ageYears = Math.max(0, (Date.now() - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
       return sum + ageYears * avgKgPerTreePerYear * (Number(t.count) || 1);
     }, 0);
     const totalTonnes = totalCarbonKg / 1000;
     return { totalTrees, totalCarbonKg, totalTonnes };
-  }, [approvedTrees, now]);
+  }, [approvedTrees]);
   const navigate = useNavigate();
 
   const openImageViewer = (images: string[], startIndex: number, caption: string) => {
@@ -274,17 +273,17 @@ const GeotaggingPage = () => {
     }
   }, []);
 
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(interval);
-  }, []);
-
   const formatAgeText = (plantedOn: string | Date) => {
     const planted = new Date(plantedOn);
     if (Number.isNaN(planted.getTime())) return 'Unknown';
-    const diff = Math.max(0, now - planted.getTime());
-    const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (totalDays === 0) return 'Just planted';
+    const diff = Math.max(0, Date.now() - planted.getTime());
+    const totalSeconds = Math.floor(diff / 1000);
+    if (totalSeconds < 60) return 'Just now';
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    if (totalMinutes < 60) return `${totalMinutes} min ago`;
+    const totalHours = Math.floor(totalMinutes / 60);
+    if (totalHours < 24) return `${totalHours} hr${totalHours > 1 ? 's' : ''} ago`;
+    const totalDays = Math.floor(totalHours / 24);
     const years = Math.floor(totalDays / 365.25);
     const months = Math.floor((totalDays - years * 365.25) / 30.44);
     const days = totalDays - Math.floor(years * 365.25) - Math.floor(months * 30.44);
@@ -297,7 +296,7 @@ const GeotaggingPage = () => {
   const getTreeCarbonKg = (tree: any) => {
     const planted = new Date(tree.planted_on);
     if (Number.isNaN(planted.getTime())) return 0;
-    const ageYears = Math.max(0, (now - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+    const ageYears = Math.max(0, (Date.now() - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
     return ageYears * 21.77 * (Number(tree.count) || 1);
   };
 
