@@ -853,9 +853,8 @@ const GeotaggingPage = () => {
                     }
                     const id = `TREE-${String(Date.now()).slice(-6)}`;
                     const now = new Date();
-                    const nowStr = formatDateTimeLocal(now);
-                    setNewPlantedOn(nowStr);
-                    const plantedIso = nowStr;
+                    setNewPlantedOn(formatDateTimeLocal(now));
+                    const plantedIso = now.toISOString();
 
                     // optimistic tree object for UI
                     const newTree: any = {
