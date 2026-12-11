@@ -58,7 +58,7 @@ const AdminConservationTeams = () => {
     try {
       const { data, error } = await supabase
         .from('trees')
-        .select('team_id, planted_on, count')
+        .select('team_id, planted_on')
         .not('team_id', 'is', null);
       if (error) {
         console.error('Error fetching tree counts', error);
@@ -71,7 +71,7 @@ const AdminConservationTeams = () => {
         counts[tid] = (counts[tid] || 0) + 1;
         const planted = (row as any).planted_on ? new Date((row as any).planted_on) : null;
         const ageYears = !planted || Number.isNaN(planted.getTime()) ? 0 : Math.max(0, (Date.now() - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
-        carbon[tid] = (carbon[tid] || 0) + ageYears * 21.77 * (Number((row as any).count) || 1);
+        carbon[tid] = (carbon[tid] || 0) + ageYears * 21.77;
       }
       setTeamTreeCounts(counts);
       setTeamTreeCarbon(carbon);

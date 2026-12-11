@@ -193,50 +193,85 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         {/* Body */}
         <div className="relative z-10 p-4 mt-3">
           {/* Title row */}
-          <div className="flex items-start justify-between gap-4 mb-4">
-            <div className="flex-1 min-w-0">
-              <span className="inline-block text-[10px] font-semibold tracking-[0.12em] text-[#15803D] uppercase mb-1">
-                Certificate of Geotagged Impact
-              </span>
-              <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">
-                {species}
-              </h3>
-              <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
-                {getSpeciesClassification(species)}
-              </p>
-            </div>
-            <div className="flex items-start gap-4 text-right">
-              <div>
-                <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
-                  TREE ID
+          {viewType === 'team' ? (
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div className="flex-1 min-w-0">
+                <span className="inline-block text-[10px] font-semibold tracking-[0.12em] text-[#15803D] uppercase mb-1">
+                  Team Conservation Certificate
                 </span>
-                <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
-                  {treeId}
-                </span>
+                <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">
+                  {species}
+                </h3>
+                <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
+                  Team Planting Organization
+                </p>
               </div>
-              <div className="w-px h-12 bg-slate-200 mx-2" />
-              <div>
-                <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
-                  CERT. NO.
-                </span>
-                <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
-                  DT-{String(treeId).slice(-6)}
-                </span>
+              <div className="flex items-start gap-4 text-right">
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                    TREE ID
+                  </span>
+                  <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
+                    {treeId}
+                  </span>
+                </div>
+                <div className="w-px h-12 bg-slate-200 mx-2" />
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                    CERT. NO.
+                  </span>
+                  <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
+                    DT-{String(treeId).slice(-6)}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div className="flex-1 min-w-0">
+                <span className="inline-block text-[10px] font-semibold tracking-[0.12em] text-[#15803D] uppercase mb-1">
+                  Certificate of Geotagged Impact
+                </span>
+                <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">
+                  {species}
+                </h3>
+                <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
+                  {getSpeciesClassification(species)}
+                </p>
+              </div>
+              <div className="flex items-start gap-4 text-right">
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                    TREE ID
+                  </span>
+                  <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
+                    {treeId}
+                  </span>
+                </div>
+                <div className="w-px h-12 bg-slate-200 mx-2" />
+                <div>
+                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                    CERT. NO.
+                  </span>
+                  <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
+                    DT-{String(treeId).slice(-6)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Sponsor & Impact grid */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-3">
-            <div className="md:col-span-8 p-5 rounded-xl border border-slate-200 bg-white flex flex-col">
+            <div className="md:col-span-8 p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
               <div className="flex items-center gap-2 mb-3 flex-shrink-0">
                 <Users className="h-4 w-4 text-[#15803D]" />
                 <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-                  Certified Conservation & Sustainability Ambassador
+                  {viewType === 'team' ? 'Organization' : 'Certified Conservation & Sustainability Ambassador'}
                 </span>
               </div>
-              <p className="text-lg font-bold text-slate-900 leading-snug mb-3 flex-shrink-0">{planterName}</p>
-              {teamName && (
+              <p className="text-2xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0">{planterName}</p>
+              {viewType === 'tree' && teamName && (
                 <p className="text-sm text-slate-500 mb-3 flex-shrink-0">From {teamName}</p>
               )}
               <div className="mt-auto pt-3 pb-4 border-t border-slate-200 flex-shrink-0">
