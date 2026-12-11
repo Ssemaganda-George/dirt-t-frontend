@@ -47,6 +47,9 @@ const AdminConservationTrees = () => {
   const [editSelectedBooking, setEditSelectedBooking] = useState<any | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [certTree, setCertTree] = useState<Tree | null>(null);
+  const [certTrees, setCertTrees] = useState<Tree[]>([]);
+  const [certPlanterName, setCertPlanterName] = useState('');
+  const [certLoading, setCertLoading] = useState(false);
 
   const fetchTrees = async () => {
     setLoading(true);
@@ -134,9 +137,40 @@ const AdminConservationTrees = () => {
     return ageYears * 21.77 * (Number(tree.count) || 1);
   };
 
-  const handleCertificate = (t: Tree) => {
-    setCertTree(t);
+  const handleCertificate = async (t: Tree) => {
     setOpenMenuId(null);
+    setCertTree(t);
+    setCertTrees([]);
+    setCertPlanterName(t.planted_by || '');
+    setCertLoading(true);
+    try {
+      const planter = (t.planted_by || '').trim();
+      if (!planter) {
+        setCertTrees([t]);
+        setCertLoading(false);
+        return;
+      }
+      const { data, error } = await supabase
+        .from('trees')
+        .select('id, external_id, species, latitude, longitude, planted_by, email, team_id, planted_on, images, approved, created_at')
+        .order('planted_on', { ascending: false });
+      if (error) {
+        console.error('Certificate fetch error', error);
+        setCertTrees([t]);
+      } else {
+        const allTrees = (data || []) as Tree[];
+        const match = planter.toLowerCase();
+        setCertTrees(allTrees.filter((tree) => {
+          const pb = (tree.planted_by || '').trim().toLowerCase();
+          return pb.includes(match) || match.includes(pb);
+        }));
+      }
+    } catch (e) {
+      console.error('Certificate fetch error', e);
+      setCertTrees([t]);
+    } finally {
+      setCertLoading(false);
+    }
   };
 
   const openEdit = (t: Tree) => {
@@ -688,16 +722,31 @@ const AdminConservationTrees = () => {
               ✕
             </button>
             <div className="relative flex-1 min-h-0 overflow-y-auto">
-              <DigitalTreeCertificate
-                treeId={certTree.external_id || certTree.id}
-                species={certTree.species}
-                planterName={certTree.planted_by}
-                teamName={addTeams.find((t: { id: string }) => t.id === certTree.team_id)?.name || undefined}
-                coordinates={`${certTree.latitude?.toFixed(4)}, ${certTree.longitude?.toFixed(4)}`}
-                plantedDate={certTree.planted_on || '—'}
-                co2OffsetKg={getTreeCarbonKg(certTree)}
-                totalTrees={1}
-              />
+              {certLoading ? (
+                <div className="p-8 flex items-center justify-center text-gray-500">Loading trees for {certPlanterName}…</div>
+              ) : (
+                <DigitalTreeCertificate
+                  treeId={certTrees[0]?.external_id || certTree?.external_id || certTree?.id}
+                  species={certTrees[0]?.species || certTree?.species}
+                  planterName={certPlanterName}
+                  teamName={certTree?.team_id ? addTeams.find((t: { id: string }) => t.id === certTree.team_id)?.name || undefined : undefined}
+                  coordinates={certTrees[0]?.latitude != null && certTrees[0]?.longitude != null
+                    ? `${certTrees[0].latitude?.toFixed(4)}, ${certTrees[0].longitude?.toFixed(4)}`
+                    : certTree ? `${certTree.latitude?.toFixed(4)}, ${certTree.longitude?.toFixed(4)}` : '—'}
+                  plantedDate={certTrees[0]?.planted_on || certTree?.planted_on || '—'}
+                  co2OffsetKg={certTrees.reduce((sum, t) => sum + getTreeCarbonKg(t), 0)}
+                  totalTrees={certTrees.length > 0 ? certTrees.reduce((sum, t) => sum + (Number(t.count) || 1), 0) : 1}
+                  speciesList={Array.from(new Set(certTrees.map(t => t.species).filter(Boolean)))}
+                  trees={certTrees.length > 0 ? certTrees.map(t => ({
+                    external_id: t.external_id,
+                    species: t.species,
+                    latitude: t.latitude,
+                    longitude: t.longitude,
+                    planted_on: t.planted_on,
+                    count: t.count,
+                  })) : undefined}
+                />
+              )}
             </div>
           </div>
         </div>
