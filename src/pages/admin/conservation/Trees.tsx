@@ -676,10 +676,10 @@ const AdminConservationTrees = () => {
           </div>
         </div>
       )}
-      {certTree && (
+            {certTree && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black opacity-40" onClick={() => setCertTree(null)} />
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative z-10 max-h-[85vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl p-4 relative z-10 max-h-[90vh] overflow-y-auto">
             <button
               type="button"
               className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
@@ -687,7 +687,6 @@ const AdminConservationTrees = () => {
             >
               ✕
             </button>
-            <h2 className="text-lg font-semibold mb-4">Tree Certificate — {certTree.external_id || certTree.id}</h2>
             <DigitalTreeCertificate
               treeId={certTree.external_id || certTree.id}
               species={certTree.species}
