@@ -124,7 +124,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
   return (
     <div id="cert-card" className="w-full max-w-3xl">
       {/* Printable certificate landscape frame */}
-      <div id="printable-certificate" className="border-2 border-emerald-900/15 ring-1 ring-inset ring-emerald-800/10 rounded-xl bg-white p-8 relative overflow-hidden">
+      <div id="printable-certificate" className="border-2 border-emerald-900/15 ring-1 ring-inset ring-emerald-800/10 rounded-xl bg-white p-4 relative overflow-hidden">
         {/* Outer emerald frame */}
         <div className="absolute inset-0 border-4 border-emerald-900/20 rounded-[16px] pointer-events-none z-0" />
         <div className="absolute inset-[8px] border border-emerald-900/10 rounded-[20px] pointer-events-none z-0" />
@@ -159,7 +159,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase whitespace-nowrap">
                   CERT. NO.
                 </span>
-                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap tabular-nums">
+                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap shrink-0 tabular-nums">
                   DT-{String(treeId).slice(-6)}
                 </span>
               </div>
@@ -172,9 +172,9 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         </div>
 
         {/* Body */}
-        <div className="relative z-10 p-6 mt-4">
+        <div className="relative z-10 p-4 mt-3">
           {/* Title row */}
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-3">
             <div className="flex-1 min-w-0">
               <span className="inline-block text-[11px] font-bold tracking-widest text-emerald-700 uppercase mb-1">
                 Certificate of Geotagged Impact
@@ -189,7 +189,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           </div>
 
           {/* Sponsor & Impact grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-3">
             <div className="md:col-span-8 p-5 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col h-full">
               <div className="flex items-center gap-2 mb-3 flex-shrink-0">
                 <Users className="h-4 w-4 text-emerald-700" />
@@ -225,7 +225,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           </div>
 
           {/* Verification row: GPS, Planted On, CO2 */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-3">
             <div className="p-5 rounded-xl border border-slate-100 bg-white flex flex-col h-full">
               <div className="flex items-center gap-2 mb-2 flex-shrink-0">
                 <MapPin className="h-4 w-4 text-emerald-600" />
@@ -329,23 +329,18 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
             <div className="text-center flex-1 flex flex-col items-center">
               <div className="h-16 flex items-end justify-center" />
               <div className="relative inline-block flex-shrink-0">
-                <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="48" cy="48" r="44" stroke="#0f3d2e" strokeWidth="3" />
-                  <circle cx="48" cy="48" r="36" stroke="#16a34a" strokeWidth="2" strokeDasharray="4 4" />
-                  <circle cx="48" cy="48" r="28" fill="#0f3d2e" />
-                  <circle cx="48" cy="48" r="24" fill="none" stroke="#ffffff" strokeWidth="2" />
-                  <text x="48" y="33" textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="bold" fontFamily="Arial, sans-serif" letter-spacing="1">DIRTTRAILS</text>
-                  <text x="48" y="45" textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="bold" fontFamily="Arial, sans-serif" letter-spacing="1">CONSERVATION</text>
-                  <text x="48" y="59" textAnchor="middle" fill="#16a34a" fontSize="7" fontWeight="bold" fontFamily="Arial, sans-serif">• VERIFIED •</text>
-                  <path d="M48 32 L48 38 M44 36 L48 32 L52 36" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="40" cy="40" r="36" stroke="#0f3d2e" strokeWidth="2.5" />
+                  <circle cx="40" cy="40" r="30" stroke="#16a34a" strokeWidth="1.5" strokeDasharray="3 3" />
+                  <circle cx="40" cy="40" r="24" fill="#0f3d2e" />
+                  <circle cx="40" cy="40" r="20" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+                  <text x="40" y="46" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="Arial, sans-serif" letter-spacing="1">VERIFIED</text>
+                  <path d="M40 30 L40 36 M36 34 L40 30 L44 34" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-900 text-white text-[8px] px-1.5 py-0.25 rounded uppercase tracking-wider">
                   Official Seal
                 </div>
               </div>
-              <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-wider mt-2">
-                DirtTrails Conservation
-              </p>
             </div>
           </div>
         </div>
