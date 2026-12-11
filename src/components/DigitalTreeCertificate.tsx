@@ -68,7 +68,6 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
   const certTotalTrees = totalTrees !== undefined ? totalTrees : totalTreesFromItems;
   const certSpeciesList = speciesList && speciesList.length > 0 ? speciesList : speciesListFromItems;
 
-  const cohortId = `TEAM-${String(certTreeId).slice(0, 6).toUpperCase()}`;
   const isTeam = viewType === 'team';
 
   useEffect(() => {
@@ -215,7 +214,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               </svg>
             </div>
             <div>
-              <h2 className="text-sm font-bold tracking-[0.2em] text-[#0F5132] uppercase text-center mt-0 mb-0">
+              <h2 className="text-base font-bold tracking-[0.2em] text-[#0F5132] uppercase text-center mt-0 mb-0">
                 DIRTTRAILS CONSERVATION Certificate
               </h2>
             </div>
@@ -232,34 +231,18 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           {isTeam ? (
             <div className="flex items-start justify-between gap-4 mb-4">
               <div className="flex-1 min-w-0 pr-4">
-                <span className="inline-block text-[10px] font-semibold tracking-[0.12em] text-[#15803D] uppercase mb-1">
-                  Team Conservation Certificate
-                </span>
-                <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight leading-tight mb-1 whitespace-nowrap">
-                  {speciesList.length > 0
-                    ? speciesList.slice(0, 3).map(s => s.trim()).join(', ') + (speciesList.length > 3 ? ` & ${speciesList.length - 3} more` : '')
-                    : 'Multi-Species Reforestation Cohort'}
-                </h3>
-                <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
-                  {speciesList.length > 0 ? `${speciesList.length} Species` : `${totalTrees} Trees`}
+                <p className="text-xs text-slate-500 uppercase tracking-[0.12em] mb-2">
+                  Certificate of Geotagged Impact for appreciation of planting {getSpeciesClassification(certSpeciesList[0] || species || '')} BY:
                 </p>
               </div>
               <div className="flex items-start gap-4 text-right shrink-0">
-                <div>
-                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
-                    COHORT ID
-                  </span>
-                  <span className="font-mono text-base font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
-                    {cohortId}
-                  </span>
-                </div>
                 <div className="w-px h-12 bg-slate-200 mx-2 shrink-0" />
                 <div>
-                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                  <span className="block text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
                     CERT. NO.
                   </span>
-                  <span className="font-mono text-base font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
-                    DT-TEAM-{String(treeId).slice(0, 6).toUpperCase()}
+                  <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
+                    DT-{String(certTreeId).slice(-6)}
                   </span>
                 </div>
               </div>
@@ -267,17 +250,17 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           ) : (
             <div className="flex items-start justify-between gap-4 mb-4">
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-slate-500 uppercase tracking-[0.12em] mb-2">
+                <p className="text-xs text-slate-500 uppercase tracking-[0.12em] mb-2">
                   Certificate of Geotagged Impact for appreciation of planting {getSpeciesClassification(certSpeciesList[0] || species || '')} BY:
                 </p>
               </div>
             <div className="flex items-start gap-4 text-right shrink-0">
                 <div className="w-px h-12 bg-slate-200 mx-2 shrink-0" />
                 <div>
-                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                  <span className="block text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
                     CERT. NO.
                   </span>
-                  <span className="font-mono text-base font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
+                  <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
                     DT-{String(certTreeId).slice(-6)}
                   </span>
                 </div>
@@ -292,18 +275,18 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 <>
                   <div className="flex items-center gap-2 mb-3 flex-shrink-0">
                     <Users className="h-4 w-4 text-[#15803D]" />
-                    <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+                    <span className="text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase">
                       VERIFIED CONSERVATION PARTNER
                     </span>
                   </div>
-                  <p className={isTeam ? 'text-2xl font-black text-slate-900 leading-tight mb-3 flex-shrink-0 truncate' : 'text-3xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0 whitespace-nowrap'}>
+                  <p className={isTeam ? 'text-xl font-black text-slate-900 leading-tight mb-3 flex-shrink-0 whitespace-nowrap max-w-full' : 'text-xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0 whitespace-nowrap max-w-full'}>
                     {planterName}
                   </p>
                   <p className="text-xs text-slate-500 mb-3 flex-shrink-0 uppercase tracking-[0.12em]">
                     {uniquePlantersCount > 1 ? `${uniquePlantersCount} Participating Members` : 'Institutional Conservation Initiative'}
                   </p>
                   <div className="mt-auto pt-3 pb-4 border-t border-slate-200 flex-shrink-0">
-                    <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+                    <span className="block text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase">
                       Planting Scope
                     </span>
                     <p className="text-sm font-semibold text-slate-900 whitespace-nowrap">
@@ -315,19 +298,19 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 <>
                   <div className="flex items-center gap-2 mb-3 flex-shrink-0">
                     <Users className="h-4 w-4 text-[#15803D]" />
-                    <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+                    <span className="text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase">
                       Certified Conservation & Sustainability Ambassador
                     </span>
                   </div>
-                  <p className="text-3xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0">{planterName}</p>
+                  <p className="text-xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0 whitespace-nowrap max-w-full">{planterName}</p>
                   {teamName && (
-                    <p className="text-sm text-slate-500 mb-3 flex-shrink-0">From {teamName}</p>
+                    <p className="text-base text-slate-500 mb-3 flex-shrink-0">From {teamName}</p>
                   )}
                   <div className="mt-auto pt-3 pb-4 border-t border-slate-200 flex-shrink-0">
-                    <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+                    <span className="block text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase">
                       Country
                     </span>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-base font-semibold text-slate-900">
                       {country || '—'}
                     </p>
                   </div>
@@ -337,12 +320,12 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
             <div className="md:col-span-4 p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full flex-shrink-0">
               <div className="flex items-center gap-2 mb-3 flex-shrink-0">
                 <Globe className="h-4 w-4 text-[#15803D]" />
-                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+                <span className="text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   TOTAL IMPACT
                 </span>
               </div>
-              <div className="text-4xl font-extrabold text-[#0F5132] leading-none mb-2 block">{certTotalTrees}</div>
-              <p className="text-sm font-semibold text-slate-500 uppercase tracking-[0.12em]">
+              <div className="text-5xl font-extrabold text-[#0F5132] leading-none mb-2 block">{certTotalTrees}</div>
+              <p className="text-base font-semibold text-slate-500 uppercase tracking-[0.12em]">
                 {certTotalTrees === 1 ? 'Tree Planted' : 'Trees Planted'}
               </p>
             </div>
@@ -354,11 +337,11 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
                 <div className="flex items-center gap-2 mb-2 flex-shrink-0">
                   <Globe className="h-4 w-4 text-[#15803D]" />
-                  <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
-                    GEOTAGGED SITES
-                  </span>
+                <span className="text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                  GEOTAGGED SITES
+                </span>
                 </div>
-                <p className="text-sm font-semibold text-slate-900 flex-shrink-0 whitespace-nowrap">
+                <p className="text-base font-semibold text-slate-900 flex-shrink-0 whitespace-nowrap">
                   {certTotalTrees} Pinned Locations
                 </p>
               </div>
@@ -366,30 +349,30 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
             <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
               <div className="flex items-center gap-2 mb-2 flex-shrink-0">
                 <Calendar className="h-4 w-4 text-[#15803D]" />
-                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                <span className="text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
                   PLANTED ON
                 </span>
               </div>
-              <p className="text-sm font-semibold text-slate-900 flex-shrink-0">
+              <p className="text-base font-semibold text-slate-900 flex-shrink-0">
                 {plantedDate && plantedDate !== '—' ? new Date(plantedDate).toLocaleDateString() : '—'}
               </p>
             </div>
             <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
               <div className="flex items-center gap-2 mb-2 flex-shrink-0">
                 <ShieldCheck className="h-4 w-4 text-[#0F5132]" />
-                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                <span className="text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
                   CO₂ ABSORBED
                 </span>
               </div>
               {isTeam ? (
                 <>
-                  <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
+                  <p className="text-base font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
                     ~{Math.round(21.77 * certTotalTrees)} kg CO₂ / yr
                   </p>
-                  <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
+                  <p className="text-xs text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
                     Projected Annual Sequestration
                   </p>
-                  <p className="text-[10px] text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
+                  <p className="text-xs text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
                     Biodiversity & Watershed Impact
                   </p>
                 </>
@@ -397,22 +380,22 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 <>
                   {isNewPlanting ? (
                     <>
-                      <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
+                      <p className="text-base font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
                         ~{Math.round(21.77 * certTotalTrees)} kg CO₂ / yr
                       </p>
-                      <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
+                      <p className="text-xs text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
                         Projected Annual Sequestration
                       </p>
-                      <p className="text-[10px] text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
+                      <p className="text-xs text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
                         Biodiversity & Watershed Impact
                       </p>
                     </>
                   ) : (
                     <>
-                      <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
+                      <p className="text-base font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
                         ~{formatKg(co2OffsetKg)} CO₂ after {formatAgeText(plantedDate)}
                       </p>
-                      <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
+                      <p className="text-xs text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
                         Verified impact
                       </p>
                     </>
@@ -423,20 +406,19 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           </div>
 
           {/* Trees on this certificate (all trees for the planter) */}
-          {treeItems.length > 1 && (
-            <div className="mb-3">
-              <h2 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2">
-                <MapPin className="h-3 w-3 text-[#15803D]" />
-                Trees on this certificate
-              </h2>
+          <div className="mb-3">
+            <h2 className="text-base font-semibold text-slate-800 mb-2 flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#15803D]" />
+              Trees on this certificate
+            </h2>
               <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-                <table className="min-w-full text-sm">
+                <table className="min-w-full text-base">
                   <thead className="bg-slate-50 text-slate-600">
                     <tr>
-                      <th className="px-3 py-2 text-left font-medium">Tree ID</th>
-                      <th className="px-3 py-2 text-left font-medium">Species</th>
-                      <th className="px-3 py-2 text-left font-medium">Planted On</th>
-                      <th className="px-3 py-2 text-left font-medium">Coordinates</th>
+                      <th className="px-4 py-3 text-left font-semibold text-base">Tree ID</th>
+                      <th className="px-4 py-3 text-left font-semibold text-base">Species</th>
+                      <th className="px-4 py-3 text-left font-semibold text-base">Planted On</th>
+                      <th className="px-4 py-3 text-left font-semibold text-base">Coordinates</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -445,12 +427,12 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                       const lng = t.longitude != null ? t.longitude.toFixed(4) : '—';
                       return (
                         <tr key={i} className="border-t border-slate-100">
-                          <td className="px-3 py-2 font-mono text-slate-900">{t.external_id || `TREE-${i + 1}`}</td>
-                          <td className="px-3 py-2 text-slate-700">{t.species}</td>
-                          <td className="px-3 py-2 text-slate-700">
+                          <td className="px-4 py-3 font-mono font-bold text-base text-slate-900">{t.external_id || `TREE-${i + 1}`}</td>
+                          <td className="px-4 py-3 text-base font-medium text-slate-700">{t.species}</td>
+                          <td className="px-4 py-3 text-base font-medium text-slate-700">
                             {t.planted_on ? new Date(t.planted_on).toLocaleDateString() : '—'}
                           </td>
-                          <td className="px-3 py-2 text-slate-500 text-xs">
+                          <td className="px-4 py-3 text-base text-slate-500">
                             {lat !== '—' && lng !== '—' ? `${lat}, ${lng}` : '—'}
                           </td>
                         </tr>
@@ -460,59 +442,58 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 </table>
               </div>
             </div>
-          )}
 
           {/* Ranger Field Audited + QR */}
           <div className="rounded-xl border-2 border-dashed border-[#15803D]/20 bg-[#FAF9F5]/50 p-5 flex items-center justify-between gap-6 mb-0">
             <div className="flex items-center gap-4">
               <div className="relative flex-shrink-0">
                 {qrDataUrl ? (
-                  <img src={qrDataUrl} alt="QR Code" className="h-16 w-16 rounded-lg border border-[#15803D]/30 bg-white p-1" />
+                  <img src={qrDataUrl} alt="QR Code" className="h-20 w-20 rounded-lg border border-[#15803D]/30 bg-white p-1" />
                 ) : (
-                  <div className="h-16 w-16 rounded-lg border border-[#15803D]/30 bg-white flex items-center justify-center text-[#15803D] text-xs font-mono">
+                  <div className="h-20 w-20 rounded-lg border border-[#15803D]/30 bg-white flex items-center justify-center text-[#15803D] text-xs font-mono">
                     QR
                   </div>
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-[#0F5132] uppercase tracking-[0.12em] whitespace-nowrap">
+                <p className="text-sm font-bold text-[#0F5132] uppercase tracking-[0.12em] whitespace-nowrap">
                   Ranger Field Audited
                 </p>
-                <p className="text-[10px] text-slate-600 mt-0.5 leading-relaxed">
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
                   Scan QR to inspect live satellite pin, ranger growth logs, and biodiversity notes.
                 </p>
               </div>
             </div>
             <div className="text-right flex-shrink-0">
-              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-[0.12em]">Issued</p>
-              <p className="text-sm font-semibold text-slate-900">
-                {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-[0.12em]">Issued</p>
+                <p className="text-base font-semibold text-slate-900">
+                  {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
             </div>
           </div>
         </div>
 
         {/* Footer signature area */}
-        <div className="relative z-10 bg-[#FAF9F5] border-t border-slate-200 px-6 pb-4 pt-10">
-          <div className="flex justify-between items-start gap-8">
+        <div className="relative z-10 bg-[#FAF9F5] border-t border-slate-200 px-6 pb-4 pt-6">
+          <div className="flex justify-between items-start gap-6">
             <div className="text-center flex-1 flex flex-col items-center">
-              <div className="h-16 flex items-end justify-center" />
-              <div className="flex items-center justify-center border-t border-slate-300 pt-4 w-48 mx-auto mb-3" />
-              <p className="text-base font-bold text-slate-900 uppercase tracking-wider mb-1">
+              <div className="h-12 flex items-end justify-center" />
+              <div className="flex items-center justify-center border-t border-slate-300 pt-3 w-48 mx-auto mb-2" />
+              <p className="text-lg font-bold text-slate-900 uppercase tracking-wider mb-1">
                 ARIHO GERALD
               </p>
-              <p className="text-[9px] text-slate-600 uppercase tracking-[0.12em]">CEO & Director of Conservation</p>
+              <p className="text-[11px] text-slate-600 uppercase tracking-[0.12em]">CEO & Director of Conservation</p>
             </div>
             <div className="text-center flex-1 flex flex-col items-center">
-              <div className="h-16 flex items-end justify-center" />
-              <div className="flex items-center justify-center border-t border-slate-300 pt-4 w-48 mx-auto mb-3" />
-              <p className="text-base font-bold text-slate-900 uppercase tracking-wider mb-1">
+              <div className="h-12 flex items-end justify-center" />
+              <div className="flex items-center justify-center border-t border-slate-300 pt-3 w-48 mx-auto mb-2" />
+              <p className="text-lg font-bold text-slate-900 uppercase tracking-wider mb-1">
                 MUTATINA PASCAL
               </p>
-              <p className="text-[9px] text-slate-600 uppercase tracking-[0.12em]">Partnerships Lead</p>
+              <p className="text-[11px] text-slate-600 uppercase tracking-[0.12em]">Partnerships Lead</p>
             </div>
             <div className="text-center flex-1 flex flex-col items-center">
-              <div className="h-16 flex items-end justify-center" />
+              <div className="h-12 flex items-end justify-center" />
               <div className="relative inline-block flex-shrink-0">
                 <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="40" cy="40" r="37" stroke="#0F5132" strokeWidth="2.5" />
@@ -530,11 +511,11 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
             </div>
           </div>
           <p className="max-w-md mx-auto text-center leading-relaxed">
-            <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-[0.12em]">
+            <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-[0.12em] whitespace-nowrap">
               Verified Reforestation & Agroforestry Supporting Local Ecosystems & Conservation Stewards.
             </span>
           </p>
-          <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-[0.12em] mt-2 text-center">
+          <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-[0.12em] mt-2 text-center whitespace-nowrap">
             www.dirt-trails.com
           </p>
         </div>

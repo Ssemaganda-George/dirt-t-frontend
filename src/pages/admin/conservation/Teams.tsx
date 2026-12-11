@@ -41,7 +41,8 @@ const AdminConservationTeams = () => {
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [certTeam, setCertTeam] = useState<Team | null>(null);
-  const [teamSpecies, setTeamSpecies] = useState<Record<string, string[]>>({});
+  const [certTrees, setCertTrees] = useState<any[]>([]);
+  const [certLoading, setCertLoading] = useState(false);
   const [teamPlantersCount, setTeamPlantersCount] = useState<Record<string, number>>({});
   const [teamSitesCount, setTeamSitesCount] = useState<Record<string, number>>({});
 
@@ -98,7 +99,6 @@ const AdminConservationTeams = () => {
       }
       setTeamTreeCounts(counts);
       setTeamTreeCarbon(carbon);
-      setTeamSpecies(Object.fromEntries(Object.entries(speciesMap).map(([k, v]) => [k, Array.from(v)])));
       setTeamPlantersCount(Object.fromEntries(Object.entries(plantersMap).map(([k, v]) => [k, v.size])));
       setTeamSitesCount(Object.fromEntries(Object.entries(sitesMap).map(([k, v]) => [k, Math.max(v.size, counts[k] || 0)])));
     } catch (e) {
@@ -199,9 +199,28 @@ const AdminConservationTeams = () => {
     setLoading(false);
   };
 
-  const handleCertificate = (t: Team) => {
+  const handleCertificate = async (t: Team) => {
     setCertTeam(t);
-    setOpenMenuId(null);
+    setCertTrees([]);
+    setCertLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('trees')
+        .select('id, external_id, species, latitude, longitude, planted_by, email, team_id, planted_on, images, count, approved, created_at')
+        .eq('team_id', t.id)
+        .order('planted_on', { ascending: false });
+      if (error) {
+        console.error('Certificate fetch error', error);
+        setCertTrees([]);
+      } else {
+        setCertTrees((data || []) as any[]);
+      }
+    } catch (e) {
+      console.error('Certificate fetch error', e);
+      setCertTrees([]);
+    } finally {
+      setCertLoading(false);
+    }
   };
 
   const openEditTeamModal = (team: Team) => {
@@ -420,20 +439,34 @@ const AdminConservationTeams = () => {
               ✕
             </button>
             <div className="relative flex-1 min-h-0 overflow-y-auto">
-              <DigitalTreeCertificate
-                treeId={certTeam.id}
-                species={certTeam.name}
-                planterName={certTeam.name}
-                teamName={certTeam.name}
-                viewType="team"
-                coordinates="—"
-                plantedDate={certTeam.created_at || '—'}
-                co2OffsetKg={teamTreeCarbon[certTeam.id] || 0}
-                totalTrees={teamTreeCounts[certTeam.id] || 0}
-                speciesList={teamSpecies[certTeam.id] || []}
-                uniquePlantersCount={teamPlantersCount[certTeam.id] || 1}
-                siteCount={teamSitesCount[certTeam.id] || teamTreeCounts[certTeam.id] || 1}
-              />
+              {certLoading ? (
+                <div className="p-8 flex items-center justify-center text-gray-500">Loading trees for {certTeam?.name}…</div>
+              ) : (
+                <DigitalTreeCertificate
+                  treeId={certTrees[0]?.external_id || certTeam?.id || 'TEAM'}
+                  species={certTrees[0]?.species || certTeam?.name || 'Team'}
+                  planterName={certTeam?.name || 'Team'}
+                  teamName={certTeam?.name || undefined}
+                  viewType="team"
+                  coordinates={certTrees[0]?.latitude != null && certTrees[0]?.longitude != null
+                    ? `${certTrees[0].latitude?.toFixed(4)}, ${certTrees[0].longitude?.toFixed(4)}`
+                    : '—'}
+                  plantedDate={certTrees[0]?.planted_on || certTeam?.created_at || '—'}
+                  co2OffsetKg={teamTreeCarbon[certTeam?.id] || 0}
+                  totalTrees={certTrees.length > 0 ? certTrees.reduce((sum, t) => sum + (Number(t.count) || 1), 0) : teamTreeCounts[certTeam?.id] || 0}
+                  speciesList={Array.from(new Set(certTrees.map(t => t.species).filter(Boolean)))}
+                  uniquePlantersCount={certTrees.length > 0 ? new Set(certTrees.map(t => t.planted_by).filter(Boolean)).size : teamPlantersCount[certTeam?.id] || 1}
+                  siteCount={certTrees.length > 0 ? new Set(certTrees.filter(t => t.latitude != null && t.longitude != null).map(t => `${t.latitude.toFixed(4)},${t.longitude.toFixed(4)}`)).size : teamSitesCount[certTeam?.id] || teamTreeCounts[certTeam?.id] || 1}
+                  trees={certTrees.length > 0 ? certTrees.map(t => ({
+                    external_id: t.external_id,
+                    species: t.species,
+                    latitude: t.latitude,
+                    longitude: t.longitude,
+                    planted_on: t.planted_on,
+                    count: t.count,
+                  })) : undefined}
+                />
+              )}
             </div>
           </div>
         </div>
