@@ -451,7 +451,6 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                       <th className="px-3 py-2 text-left font-medium">Species</th>
                       <th className="px-3 py-2 text-left font-medium">Planted On</th>
                       <th className="px-3 py-2 text-left font-medium">Coordinates</th>
-                      <th className="px-3 py-2 text-left font-medium">Trees</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -468,7 +467,6 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                           <td className="px-3 py-2 text-slate-500 text-xs">
                             {lat !== '—' && lng !== '—' ? `${lat}, ${lng}` : '—'}
                           </td>
-                          <td className="px-3 py-2 text-slate-700 text-right">{Number(t.count) || 1}</td>
                         </tr>
                       );
                     })}
