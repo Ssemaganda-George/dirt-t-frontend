@@ -14,6 +14,9 @@ export interface TreeCertificateProps {
   plantedDate?: string;
   co2OffsetKg?: number;
   totalTrees?: number;
+  speciesList?: string[];
+  uniquePlantersCount?: number;
+  siteCount?: number;
   onDownload?: () => void;
   onShare?: () => void;
 }
@@ -28,6 +31,9 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
   plantedDate = 'October 14, 2026',
   co2OffsetKg = 24.2,
   totalTrees = 1,
+  speciesList = [],
+  uniquePlantersCount = 1,
+  siteCount = 1,
   onDownload,
   onShare,
 }) => {
@@ -202,10 +208,12 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                   Team Conservation Certificate
                 </span>
                 <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight leading-tight mb-1 whitespace-nowrap">
-                  {species}
+                  {speciesList.length > 0
+                    ? speciesList.slice(0, 3).map(s => s.trim()).join(', ') + (speciesList.length > 3 ? ` & ${speciesList.length - 3} more` : '')
+                    : 'Multi-Species Reforestation Cohort'}
                 </h3>
                 <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
-                  INSTITUTIONAL & TEAM REFORESTATION COHORT
+                  {speciesList.length > 0 ? `${speciesList.length} Species` : `${totalTrees} Trees`} • {totalTrees} Verified Planting Records
                 </p>
               </div>
               <div className="flex items-start gap-4 text-right shrink-0">
@@ -271,19 +279,21 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                   <div className="flex items-center gap-2 mb-3 flex-shrink-0">
                     <Users className="h-4 w-4 text-[#15803D]" />
                     <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-                      VERIFIED CONSERVATION PARTNER & COHORT
+                      VERIFIED CONSERVATION PARTNER
                     </span>
                   </div>
-                  <p className="text-2xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0">{planterName}</p>
+                  <p className="text-lg font-bold text-slate-900 leading-snug mb-3 flex-shrink-0 whitespace-nowrap">
+                    {planterName}
+                  </p>
                   <p className="text-xs text-slate-500 mb-3 flex-shrink-0 uppercase tracking-[0.12em]">
-                    {totalTrees} Verified Tree Records
+                    {uniquePlantersCount > 1 ? `${uniquePlantersCount} Participating Members` : 'Institutional Conservation Initiative'}
                   </p>
                   <div className="mt-auto pt-3 pb-4 border-t border-slate-200 flex-shrink-0">
                     <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-                      Region / Country
+                      Planting Scope
                     </span>
                     <p className="text-sm font-semibold text-slate-900 whitespace-nowrap">
-                      {country || 'Multiple Sites'}
+                      {country || 'Uganda'} • {siteCount} Geotagged Sites
                     </p>
                   </div>
                 </>
@@ -362,36 +372,50 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 {plantedDate && plantedDate !== '—' ? new Date(plantedDate).toLocaleDateString() : '—'}
               </p>
             </div>
-            <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
-              <div className="flex items-center gap-2 mb-2 flex-shrink-0">
-                <ShieldCheck className="h-4 w-4 text-[#15803D]" />
-                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
-                  CO₂ ABSORBED
-                </span>
+            {isTeam ? (
+              <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
+                <div className="flex items-center gap-2 mb-2 flex-shrink-0">
+                  <ShieldCheck className="h-4 w-4 text-[#0F5132]" />
+                  <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                    ANNUAL CARBON SEQUESTRATION
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
+                  ~{Math.round(21.77 * totalTrees)} kg CO₂ / yr
+                </p>
               </div>
-              {isNewPlanting ? (
-                <>
-                  <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
-                    ~{Math.round(21.77 * totalTrees)} kg CO₂ / yr
-                  </p>
-                  <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
-                    Projected Annual Sequestration
-                  </p>
-                  <p className="text-[10px] text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
-                    Biodiversity & Watershed Impact
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
-                    ~{formatKg(co2OffsetKg)} CO₂ after {formatAgeText(plantedDate)}
-                  </p>
-                  <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
-                    Verified impact
-                  </p>
-                </>
-              )}
-            </div>
+            ) : (
+              <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
+                <div className="flex items-center gap-2 mb-2 flex-shrink-0">
+                  <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+                  <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
+                    CO₂ ABSORBED
+                  </span>
+                </div>
+                {isNewPlanting ? (
+                  <>
+                    <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
+                      ~{Math.round(21.77 * totalTrees)} kg CO₂ / yr
+                    </p>
+                    <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
+                      Projected Annual Sequestration
+                    </p>
+                    <p className="text-[10px] text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
+                      Biodiversity & Watershed Impact
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
+                      ~{formatKg(co2OffsetKg)} CO₂ after {formatAgeText(plantedDate)}
+                    </p>
+                    <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
+                      Verified impact
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Ranger Field Audited + QR */}

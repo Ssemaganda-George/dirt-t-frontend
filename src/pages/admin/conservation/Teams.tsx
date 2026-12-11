@@ -41,6 +41,9 @@ const AdminConservationTeams = () => {
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [certTeam, setCertTeam] = useState<Team | null>(null);
+  const [teamSpecies, setTeamSpecies] = useState<Record<string, string[]>>({});
+  const [teamPlantersCount, setTeamPlantersCount] = useState<Record<string, number>>({});
+  const [teamSitesCount, setTeamSitesCount] = useState<Record<string, number>>({});
 
   const fetchTeams = async () => {
     setLoading(true);
@@ -58,7 +61,7 @@ const AdminConservationTeams = () => {
     try {
       const { data, error } = await supabase
         .from('trees')
-        .select('team_id, planted_on')
+        .select('team_id, planted_on, species, planted_by, latitude, longitude')
         .not('team_id', 'is', null);
       if (error) {
         console.error('Error fetching tree counts', error);
@@ -66,15 +69,38 @@ const AdminConservationTeams = () => {
       }
       const counts: Record<string, number> = {};
       const carbon: Record<string, number> = {};
+      const speciesMap: Record<string, Set<string>> = {};
+      const plantersMap: Record<string, Set<string>> = {};
+      const sitesMap: Record<string, Set<string>> = {};
       for (const row of (data || [])) {
         const tid = (row as any).team_id;
         counts[tid] = (counts[tid] || 0) + 1;
         const planted = (row as any).planted_on ? new Date((row as any).planted_on) : null;
         const ageYears = !planted || Number.isNaN(planted.getTime()) ? 0 : Math.max(0, (Date.now() - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
         carbon[tid] = (carbon[tid] || 0) + ageYears * 21.77;
+
+        const sp = (row as any).species;
+        if (sp) {
+          if (!speciesMap[tid]) speciesMap[tid] = new Set();
+          speciesMap[tid].add(sp);
+        }
+        const planter = (row as any).planted_by;
+        if (planter) {
+          if (!plantersMap[tid]) plantersMap[tid] = new Set();
+          plantersMap[tid].add(planter);
+        }
+        const lat = (row as any).latitude;
+        const lng = (row as any).longitude;
+        if (lat != null && lng != null) {
+          if (!sitesMap[tid]) sitesMap[tid] = new Set();
+          sitesMap[tid].add(`${lat.toFixed(4)},${lng.toFixed(4)}`);
+        }
       }
       setTeamTreeCounts(counts);
       setTeamTreeCarbon(carbon);
+      setTeamSpecies(Object.fromEntries(Object.entries(speciesMap).map(([k, v]) => [k, Array.from(v)])));
+      setTeamPlantersCount(Object.fromEntries(Object.entries(plantersMap).map(([k, v]) => [k, v.size])));
+      setTeamSitesCount(Object.fromEntries(Object.entries(sitesMap).map(([k, v]) => [k, v.size])));
     } catch (e) {
       console.error('Error fetching tree counts:', e);
     }
@@ -404,6 +430,9 @@ const AdminConservationTeams = () => {
                 plantedDate={certTeam.created_at || '—'}
                 co2OffsetKg={teamTreeCarbon[certTeam.id] || 0}
                 totalTrees={teamTreeCounts[certTeam.id] || 0}
+                speciesList={teamSpecies[certTeam.id] || []}
+                uniquePlantersCount={teamPlantersCount[certTeam.id] || 1}
+                siteCount={teamSitesCount[certTeam.id] || 1}
               />
             </div>
           </div>
