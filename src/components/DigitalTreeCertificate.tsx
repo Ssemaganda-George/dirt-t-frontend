@@ -197,7 +197,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                   Certified Conservation & Sustainability Ambassador
                 </span>
               </div>
-              <p className="text-2xl font-bold text-emerald-800 mb-3 flex-shrink-0">{planterName}</p>
+              <p className="text-2xl font-bold text-emerald-800 mb-3 flex-shrink-0 underline">{planterName}</p>
               {teamName && (
                 <p className="text-sm text-slate-500 mb-3 flex-shrink-0">From {teamName}</p>
               )}
@@ -316,7 +316,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               <p className="text-base font-bold text-slate-900 uppercase tracking-wider mb-1">
                 ARIHO GERALD
               </p>
-              <p className="text-[9px] text-slate-400 uppercase tracking-wider">CEO & Director of Conservation</p>
+              <p className="text-[9px] text-slate-600 uppercase tracking-wider">CEO & Director of Conservation</p>
             </div>
             <div className="text-center flex-1 flex flex-col items-center">
               <div className="h-16 flex items-end justify-center" />
@@ -324,7 +324,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               <p className="text-base font-bold text-slate-900 uppercase tracking-wider mb-1">
                 MUTATINA PASCAL
               </p>
-              <p className="text-[9px] text-slate-400 uppercase tracking-wider">Partnerships Lead</p>
+              <p className="text-[9px] text-slate-600 uppercase tracking-wider">Partnerships Lead</p>
             </div>
             <div className="text-center flex-1 flex flex-col items-center">
               <div className="h-16 flex items-end justify-center" />
