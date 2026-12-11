@@ -383,27 +383,29 @@ const AdminConservationTeams = () => {
         </div>
       )}
       {certTeam && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black opacity-40" onClick={() => setCertTeam(null)} />
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative z-10 max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2">
+          <div className="absolute inset-0 bg-black opacity-50 backdrop-blur-sm" onClick={() => setCertTeam(null)} />
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[880px] p-0 relative z-10 max-h-[95vh] flex flex-col">
             <button
               type="button"
-              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
+              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 z-20"
               onClick={() => setCertTeam(null)}
             >
               ✕
             </button>
-            <DigitalTreeCertificate
-              treeId={certTeam.id}
-              species={certTeam.name}
-              planterName={certTeam.name}
-              teamName={certTeam.name}
-              viewType="team"
-              coordinates="—"
-              plantedDate={certTeam.created_at || '—'}
-              co2OffsetKg={teamTreeCarbon[certTeam.id] || 0}
-              totalTrees={teamTreeCounts[certTeam.id] || 0}
-            />
+            <div className="relative flex-1 min-h-0 overflow-y-auto">
+              <DigitalTreeCertificate
+                treeId={certTeam.id}
+                species={certTeam.name}
+                planterName={certTeam.name}
+                teamName={certTeam.name}
+                viewType="team"
+                coordinates="—"
+                plantedDate={certTeam.created_at || '—'}
+                co2OffsetKg={teamTreeCarbon[certTeam.id] || 0}
+                totalTrees={teamTreeCounts[certTeam.id] || 0}
+              />
+            </div>
           </div>
         </div>
       )}

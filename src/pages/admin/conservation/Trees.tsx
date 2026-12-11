@@ -677,26 +677,28 @@ const AdminConservationTrees = () => {
         </div>
       )}
             {certTree && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black opacity-40" onClick={() => setCertTree(null)} />
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl p-4 relative z-10 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2">
+          <div className="absolute inset-0 bg-black opacity-50 backdrop-blur-sm" onClick={() => setCertTree(null)} />
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[880px] p-0 relative z-10 max-h-[95vh] flex flex-col">
             <button
               type="button"
-              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
+              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 z-20"
               onClick={() => setCertTree(null)}
             >
               ✕
             </button>
-            <DigitalTreeCertificate
-              treeId={certTree.external_id || certTree.id}
-              species={certTree.species}
-              planterName={certTree.planted_by}
-              teamName={addTeams.find((t: { id: string }) => t.id === certTree.team_id)?.name || undefined}
-              coordinates={`${certTree.latitude?.toFixed(4)}, ${certTree.longitude?.toFixed(4)}`}
-              plantedDate={certTree.planted_on || '—'}
-              co2OffsetKg={getTreeCarbonKg(certTree)}
-              totalTrees={1}
-            />
+            <div className="relative flex-1 min-h-0 overflow-y-auto">
+              <DigitalTreeCertificate
+                treeId={certTree.external_id || certTree.id}
+                species={certTree.species}
+                planterName={certTree.planted_by}
+                teamName={addTeams.find((t: { id: string }) => t.id === certTree.team_id)?.name || undefined}
+                coordinates={`${certTree.latitude?.toFixed(4)}, ${certTree.longitude?.toFixed(4)}`}
+                plantedDate={certTree.planted_on || '—'}
+                co2OffsetKg={getTreeCarbonKg(certTree)}
+                totalTrees={1}
+              />
+            </div>
           </div>
         </div>
       )}
