@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import QRCode from 'qrcode';
-import { MapPin, Calendar, Leaf, Download, Share2, ShieldCheck, Users, Globe } from 'lucide-react';
+import { MapPin, Calendar, Download, Share2, ShieldCheck, Users, Globe } from 'lucide-react';
 
 export interface TreeCertificateProps {
   treeId?: string;
@@ -131,38 +131,19 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
 
         {/* Header */}
         <div className="relative z-10 bg-white px-6 pt-6 pb-4 border-b border-emerald-900/20">
-          <div className="flex items-start justify-between gap-4 mb-3">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-lg">
-                <Leaf className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="tracking-[0.2em] text-xs font-semibold text-emerald-700 uppercase mb-0">
-                  DIRTTRAILS CONSERVATION
-                </p>
-                <h2 className="text-xl font-bold text-emerald-900 tracking-tight mt-0.5">
-                  Conservation Certificate
-                </h2>
-              </div>
+          <div className="flex items-center justify-center gap-3 mb-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L15 9H9L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M12 22L9 15H15L12 22Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M3 12L9 12L9 18L3 18L3 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15 12L21 12L21 18L15 18L15 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
-            <div className="flex items-start gap-4">
-              <div>
-                <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase whitespace-nowrap">
-                  TREE ID
-                </span>
-                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap tabular-nums">
-                  {treeId}
-                </span>
-              </div>
-              <div className="w-px h-10 bg-slate-200 mx-2" />
-              <div>
-                <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase whitespace-nowrap">
-                  CERT. NO.
-                </span>
-                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap shrink-0 tabular-nums">
-                  DT-{String(treeId).slice(-6)}
-                </span>
-              </div>
+            <div>
+              <h2 className="text-2xl font-black text-emerald-900 tracking-[0.1em] mt-0 text-center uppercase">
+                DIRTTRAILS CONSERVATION Certificate
+              </h2>
             </div>
           </div>
           <div className="relative mt-3">
@@ -174,7 +155,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         {/* Body */}
         <div className="relative z-10 p-4 mt-3">
           {/* Title row */}
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-3">
+          <div className="flex items-start justify-between gap-4 mb-4">
             <div className="flex-1 min-w-0">
               <span className="inline-block text-[11px] font-bold tracking-widest text-emerald-700 uppercase mb-1">
                 Certificate of Geotagged Impact
@@ -183,8 +164,27 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 {species}
               </h3>
               <p className="text-sm text-slate-500 uppercase tracking-wider">
-                Verified Tree Species
+                Tree Species
               </p>
+            </div>
+            <div className="flex items-start gap-4 text-right">
+              <div>
+                <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase whitespace-nowrap">
+                  TREE ID
+                </span>
+                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap tabular-nums">
+                  {treeId}
+                </span>
+              </div>
+              <div className="w-px h-12 bg-slate-200 mx-2" />
+              <div>
+                <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase whitespace-nowrap">
+                  CERT. NO.
+                </span>
+                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap shrink-0 tabular-nums">
+                  DT-{String(treeId).slice(-6)}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -343,6 +343,9 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               </div>
             </div>
           </div>
+          <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-6 text-center">
+            www.dirt-trails.com
+          </p>
         </div>
       </div>
 
