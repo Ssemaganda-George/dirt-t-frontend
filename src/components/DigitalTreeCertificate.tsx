@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import QRCode from 'qrcode';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { MapPin, Calendar, Download, Share2, ShieldCheck, Users, Globe } from 'lucide-react';
 
 export interface TreeCertificateProps {
@@ -91,16 +93,46 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
     return Math.max(0, (Date.now() - planted.getTime()) / (1000 * 60 * 60 * 24));
   };
 
-  const handleDownload = () => {
+  const getSpeciesClassification = (species: string): string => {
+    const s = species.toLowerCase();
+    const indigenous = ['musambya', 'markhamia lutea', 'ficus natalensis', 'prunus africana', 'mahogany'];
+    const agroforestry = ['avocado', 'ovacado', 'mango', 'jackfruit', 'guava', 'lemon', 'soursop', 'java plum', 'jambula'];
+    if (indigenous.includes(s)) return 'INDIGENOUS CANOPY & BIODIVERSITY SPECIES';
+    if (agroforestry.includes(s)) return 'AGROFORESTRY & COMMUNITY LIVELIHOOD SPECIES';
+    return 'CONSERVATION & CANOPY SHADE SPECIES';
+  };
+
+  const handleDownload = async () => {
     if (onDownload) { onDownload(); return; }
-    const printable = document.getElementById('printable-certificate');
-    const el = document.getElementById('cert-card');
-    if (!printable && !el) return;
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) return;
-    const certHTML = printable ? printable.outerHTML : el!.outerHTML;
-    printWindow.document.write(`<!DOCTYPE html><html><head><title>Certificate - ${treeId}</title><script src="https://cdn.tailwindcss.com"></script><style>@page { size: A4 landscape; margin: 10mm; } body{margin:0;padding:0;background:#fff;} #printable-certificate{max-width:100%;width:210mm;margin:0 auto;box-shadow:none;border:none;} .no-print{display:none !important;} @media print{body{background:#fff;padding:0;} #printable-certificate{box-shadow:none;border:none;max-width:100%;width:210mm;} .no-print{display:none !important;}}</style></head><body><div id="print-wrap">${certHTML}</div><script>window.onload=function(){window.print();}</script></body></html>`);
-    printWindow.document.close();
+    const el = document.getElementById('printable-certificate');
+    if (!el) return;
+
+    el.scrollTop = 0;
+    const modal = el.closest('[role="dialog"], .fixed.inset-0, .z-50');
+    if (modal) { (modal as HTMLElement).scrollTop = 0; }
+
+    const canvas = await html2canvas(el, {
+      windowWidth: 794,
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#FAF9F5',
+      logging: false,
+    });
+
+    const imgData = canvas.toDataURL('image/png', 1.0);
+
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    // Paint the entire page with warm background so no white strip appears
+    pdf.setFillColor(250, 249, 245);
+    pdf.rect(0, 0, 210, 297, 'F');
+
+    pdf.addImage(imgData, 'PNG', 0, 0, 210, 297);
+    pdf.save(`DirtTrails-Certificate-${planterName}-${treeId}.pdf`);
   };
 
   const handleShare = async () => {
@@ -124,15 +156,21 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
   return (
     <div id="cert-card" className="w-full max-w-3xl">
       {/* Printable certificate landscape frame */}
-      <div id="printable-certificate" className="border-2 border-emerald-900/15 ring-1 ring-inset ring-emerald-800/10 rounded-xl bg-white p-4 relative overflow-hidden">
+      <div id="printable-certificate" className="border-2 border-emerald-900/15 ring-1 ring-inset ring-emerald-800/10 rounded-xl bg-[#FAF9F5] p-4 relative overflow-hidden">
+        {/* Indigenous leaf watermark */}
+        <svg width="100%" height="100%" className="pointer-events-none opacity-[0.04] absolute inset-0 z-0" style={{ filter: 'blur(2px)' }}>
+          <path d="M20 40 Q60 10 100 40 Q60 70 20 40 Z" fill="#0F5132" />
+          <path d="M80 20 Q120 50 80 80 Q40 50 80 20 Z" fill="#15803D" opacity={0.6} />
+        </svg>
+
         {/* Outer emerald frame */}
-        <div className="absolute inset-0 border-4 border-emerald-900/20 rounded-[16px] pointer-events-none z-0" />
-        <div className="absolute inset-[8px] border border-emerald-900/10 rounded-[20px] pointer-events-none z-0" />
+        <div className="absolute inset-0 border-4 border-[#0F5132]/20 rounded-[16px] pointer-events-none z-0" />
+        <div className="absolute inset-[8px] border-[#0F5132]/10 rounded-[20px] pointer-events-none z-0" />
 
         {/* Header */}
-        <div className="relative z-10 bg-white px-6 pt-6 pb-4 border-b border-emerald-900/20">
+        <div className="relative z-10 bg-[#FAF9F5] px-6 pt-6 pb-4 border-b border-[#0F5132]/20">
           <div className="flex items-center justify-center gap-3 mb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-lg">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#15803D] text-white shadow-lg">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2L15 9H9L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M12 22L9 15H15L12 22Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -141,14 +179,14 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               </svg>
             </div>
             <div>
-              <h2 className="text-2xl font-black text-emerald-900 tracking-[0.1em] mt-0 text-center uppercase">
+              <h2 className="text-sm font-bold tracking-[0.2em] text-[#0F5132] uppercase text-center mt-0 mb-0">
                 DIRTTRAILS CONSERVATION Certificate
               </h2>
             </div>
           </div>
           <div className="relative mt-3">
-            <div className="absolute inset-0 h-[1px] bg-emerald-600/30" />
-            <div className="relative h-0.5 bg-emerald-600 w-24 -mt-[1px]" />
+            <div className="absolute inset-0 h-[1px] bg-[#15803D]/30" />
+            <div className="relative h-0.5 bg-[#0F5132] w-24 -mt-[1px]" />
           </div>
         </div>
 
@@ -157,31 +195,31 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           {/* Title row */}
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="flex-1 min-w-0">
-              <span className="inline-block text-[11px] font-bold tracking-widest text-emerald-700 uppercase mb-1">
+              <span className="inline-block text-[10px] font-semibold tracking-[0.12em] text-[#15803D] uppercase mb-1">
                 Certificate of Geotagged Impact
               </span>
-              <h3 className="text-3xl font-bold text-slate-900 tracking-tight leading-none mb-1">
+              <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">
                 {species}
               </h3>
-              <p className="text-sm text-slate-500 uppercase tracking-wider">
-                Tree Species
+              <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
+                {getSpeciesClassification(species)}
               </p>
             </div>
             <div className="flex items-start gap-4 text-right">
               <div>
-                <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase whitespace-nowrap">
+                <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
                   TREE ID
                 </span>
-                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap tabular-nums">
+                <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
                   {treeId}
                 </span>
               </div>
               <div className="w-px h-12 bg-slate-200 mx-2" />
               <div>
-                <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase whitespace-nowrap">
+                <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
                   CERT. NO.
                 </span>
-                <span className="font-mono text-base font-bold text-slate-800 whitespace-nowrap shrink-0 tabular-nums">
+                <span className="font-mono text-lg font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
                   DT-{String(treeId).slice(-6)}
                 </span>
               </div>
@@ -190,35 +228,35 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
 
           {/* Sponsor & Impact grid */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-3">
-            <div className="md:col-span-8 p-5 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col h-full">
+            <div className="md:col-span-8 p-5 rounded-xl border border-slate-200 bg-white flex flex-col">
               <div className="flex items-center gap-2 mb-3 flex-shrink-0">
-                <Users className="h-4 w-4 text-emerald-700" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <Users className="h-4 w-4 text-[#15803D]" />
+                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   Certified Conservation & Sustainability Ambassador
                 </span>
               </div>
-              <p className="text-2xl font-bold text-emerald-800 mb-3 flex-shrink-0 underline">{planterName}</p>
+              <p className="text-lg font-bold text-slate-900 leading-snug mb-3 flex-shrink-0">{planterName}</p>
               {teamName && (
                 <p className="text-sm text-slate-500 mb-3 flex-shrink-0">From {teamName}</p>
               )}
-              <div className="mt-auto pt-3 border-t border-slate-200 flex-shrink-0">
-                <span className="block text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
+              <div className="mt-auto pt-3 pb-4 border-t border-slate-200 flex-shrink-0">
+                <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   Country
                 </span>
-                <p className="text-sm font-medium text-slate-800 truncate">
+                <p className="text-sm font-semibold text-slate-900">
                   {country || '—'}
                 </p>
               </div>
             </div>
-            <div className="md:col-span-4 p-5 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col h-full flex-shrink-0">
+            <div className="md:col-span-4 p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full flex-shrink-0">
               <div className="flex items-center gap-2 mb-3 flex-shrink-0">
-                <Globe className="h-4 w-4 text-emerald-700" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <Globe className="h-4 w-4 text-[#15803D]" />
+                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   {viewType === 'team' ? 'Team Impact' : 'Impact'}
                 </span>
               </div>
-              <div className="text-5xl font-extrabold text-emerald-700 flex-shrink-0">{totalTrees}</div>
-              <p className="text-xs text-slate-500 mt-1 flex-shrink-0 uppercase tracking-wider">
+              <div className="text-3xl font-extrabold text-[#0F5132] leading-none mb-2 block">{totalTrees}</div>
+              <p className="text-sm font-semibold text-slate-500 uppercase tracking-[0.12em]">
                 {totalTrees === 1 ? 'Tree Planted' : 'Trees Planted'}
               </p>
             </div>
@@ -226,50 +264,53 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
 
           {/* Verification row: GPS, Planted On, CO2 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-3">
-            <div className="p-5 rounded-xl border border-slate-100 bg-white flex flex-col h-full">
+            <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
               <div className="flex items-center gap-2 mb-2 flex-shrink-0">
-                <MapPin className="h-4 w-4 text-emerald-600" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <MapPin className="h-4 w-4 text-[#15803D]" />
+                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   GPS COORDINATES
                 </span>
               </div>
-              <p className="font-mono text-sm font-semibold text-slate-800 leading-tight flex-shrink-0">
+              <p className="font-mono text-sm font-semibold text-slate-900 leading-tight flex-shrink-0">
                 {coordinates}
               </p>
             </div>
-            <div className="p-5 rounded-xl border border-slate-100 bg-white flex flex-col h-full">
+            <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
               <div className="flex items-center gap-2 mb-2 flex-shrink-0">
-                <Calendar className="h-4 w-4 text-emerald-600" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <Calendar className="h-4 w-4 text-[#15803D]" />
+                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   PLANTED ON
                 </span>
               </div>
-              <p className="text-sm font-semibold text-slate-800 flex-shrink-0">
+              <p className="text-sm font-semibold text-slate-900 flex-shrink-0">
                 {plantedDate && plantedDate !== '—' ? new Date(plantedDate).toLocaleDateString() : '—'}
               </p>
             </div>
-            <div className="p-5 rounded-xl border border-slate-100 bg-white flex flex-col h-full">
+            <div className="p-5 rounded-xl border border-slate-200 bg-white flex flex-col h-full">
               <div className="flex items-center gap-2 mb-2 flex-shrink-0">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+                <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   CO₂ ABSORBED
                 </span>
               </div>
               {isNewPlanting ? (
                 <>
-                  <p className="text-sm font-semibold text-emerald-700 flex-shrink-0">
+                  <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0">
                     ~{Math.round(21.77 * totalTrees)} kg CO₂ / yr
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-1 flex-shrink-0 uppercase tracking-wider">
+                  <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
                     Projected Annual Sequestration
+                  </p>
+                  <p className="text-[10px] text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
+                    Biodiversity & Watershed Impact
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-semibold text-emerald-700 flex-shrink-0">
+                  <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0">
                     ~{formatKg(co2OffsetKg)} CO₂ after {formatAgeText(plantedDate)}
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-1 flex-shrink-0 uppercase tracking-wider">
+                  <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
                     Verified impact
                   </p>
                 </>
@@ -278,19 +319,19 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           </div>
 
           {/* Ranger Field Audited + QR */}
-          <div className="rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50 p-5 flex items-center justify-between gap-6 mb-0">
+          <div className="rounded-xl border-2 border-dashed border-[#15803D]/20 bg-[#FAF9F5]/50 p-5 flex items-center justify-between gap-6 mb-0">
             <div className="flex items-center gap-4">
               <div className="relative flex-shrink-0">
                 {qrDataUrl ? (
-                  <img src={qrDataUrl} alt="QR Code" className="h-16 w-16 rounded-lg border border-emerald-200 bg-white p-1" />
+                  <img src={qrDataUrl} alt="QR Code" className="h-16 w-16 rounded-lg border border-[#15803D]/30 bg-white p-1" />
                 ) : (
-                  <div className="h-16 w-16 rounded-lg border border-emerald-200 bg-white flex items-center justify-center text-emerald-400 text-xs font-mono">
+                  <div className="h-16 w-16 rounded-lg border border-[#15803D]/30 bg-white flex items-center justify-center text-[#15803D] text-xs font-mono">
                     QR
                   </div>
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                <p className="text-xs font-bold text-[#0F5132] uppercase tracking-[0.12em]">
                   Ranger Field Audited
                 </p>
                 <p className="text-[10px] text-slate-600 mt-0.5 leading-relaxed">
@@ -299,8 +340,8 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               </div>
             </div>
             <div className="text-right flex-shrink-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase">Issued</p>
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-[0.12em]">Issued</p>
+              <p className="text-sm font-semibold text-slate-900">
                 {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
             </div>
@@ -308,7 +349,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         </div>
 
         {/* Footer signature area */}
-        <div className="relative z-10 bg-slate-50 border-t border-slate-200 px-6 pb-4 pt-10">
+        <div className="relative z-10 bg-[#FAF9F5] border-t border-slate-200 px-6 pb-4 pt-10">
           <div className="flex justify-between items-start gap-8">
             <div className="text-center flex-1 flex flex-col items-center">
               <div className="h-16 flex items-end justify-center" />
@@ -316,7 +357,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               <p className="text-base font-bold text-slate-900 uppercase tracking-wider mb-1">
                 ARIHO GERALD
               </p>
-              <p className="text-[9px] text-slate-600 uppercase tracking-wider">CEO & Director of Conservation</p>
+              <p className="text-[9px] text-slate-600 uppercase tracking-[0.12em]">CEO & Director of Conservation</p>
             </div>
             <div className="text-center flex-1 flex flex-col items-center">
               <div className="h-16 flex items-end justify-center" />
@@ -324,26 +365,30 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
               <p className="text-base font-bold text-slate-900 uppercase tracking-wider mb-1">
                 MUTATINA PASCAL
               </p>
-              <p className="text-[9px] text-slate-600 uppercase tracking-wider">Partnerships Lead</p>
+              <p className="text-[9px] text-slate-600 uppercase tracking-[0.12em]">Partnerships Lead</p>
             </div>
             <div className="text-center flex-1 flex flex-col items-center">
               <div className="h-16 flex items-end justify-center" />
               <div className="relative inline-block flex-shrink-0">
                 <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="40" cy="40" r="36" stroke="#0f3d2e" strokeWidth="2.5" />
-                  <circle cx="40" cy="40" r="30" stroke="#16a34a" strokeWidth="1.5" strokeDasharray="3 3" />
-                  <circle cx="40" cy="40" r="24" fill="#0f3d2e" />
-                  <circle cx="40" cy="40" r="20" fill="none" stroke="#ffffff" strokeWidth="1.5" />
-                  <text x="40" y="46" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="Arial, sans-serif" letter-spacing="1">VERIFIED</text>
-                  <path d="M40 30 L40 36 M36 34 L40 30 L44 34" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="40" cy="40" r="37" stroke="#0F5132" strokeWidth="2.5" />
+                  <circle cx="40" cy="40" r="30" stroke="#15803D" strokeWidth="1.5" strokeDasharray="2 2" />
+                  <circle cx="40" cy="40" r="25" fill="#0F5132" />
+                  <circle cx="40" cy="40" r="21" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+                  <path id="sealArc" d="M10 40 A30 30 0 0 1 70 40" />
+                  <text fontSize="8" fontWeight="bold" fontFamily="Arial, sans-serif" fill="#ffffff" letterSpacing="0.12em">
+                    <textPath href="#sealArc" startOffset="10" textAnchor="middle">DIRTTRAILS CONSERVATION</textPath>
+                  </text>
+                  <text x="40" y="46" textAnchor="middle" fill="#ffffff" fontSize="7" fontWeight="bold" fontFamily="Arial, sans-serif" letterSpacing="0.12em">VERIFIED</text>
+                  <path d="M40 28 L40 34 M36 32 L40 28 L44 32" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-900 text-white text-[8px] px-1.5 py-0.25 rounded uppercase tracking-wider">
-                  Official Seal
-                </div>
               </div>
             </div>
           </div>
-          <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-6 text-center">
+          <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-[0.12em] mt-2 text-center">
+            Verified Reforestation & Agroforestry Supporting Local Ecosystems & Conservation Stewards.
+          </p>
+          <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-[0.12em] mt-2 text-center">
             www.dirt-trails.com
           </p>
         </div>
@@ -354,7 +399,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         <button
           type="button"
           onClick={handleDownload}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 shadow-md"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F5132] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#15803D] shadow-md"
         >
           <Download className="h-4 w-4" />
           Download PDF

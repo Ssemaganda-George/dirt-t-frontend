@@ -272,3 +272,55 @@
     }
   }
 }
+
+/* ── Print styles for Conservation Certificate (single A4 portrait page) ── */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #FAF9F5 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* Hide everything except the printable certificate */
+  #print-wrap,
+  #print-wrap > *:not(#printable-certificate) {
+    display: none !important;
+  }
+
+  /* Ensure the certificate fills the page exactly */
+  #printable-certificate {
+    display: block !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    padding: 12mm !important;
+    margin: 0 !important;
+    break-inside: avoid !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+    background-color: #FAF9F5 !important;
+  }
+
+  /* Hide action buttons and any modal overlays on print */
+  .no-print,
+  .fixed.inset-0,
+  [data-testid="modal-backdrop"],
+  .modal-overlay {
+    display: none !important;
+  }
+}
