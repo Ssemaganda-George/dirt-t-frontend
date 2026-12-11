@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../../lib/supabaseClient';
+import { MoreVertical, Edit, Trash2, Mail } from 'lucide-react';
+import DigitalTreeCertificate from '../../../components/DigitalTreeCertificate';
 
 type Team = {
   id: string;
   name: string;
   description?: string | null;
+  email?: string | null;
+  contact?: string | null;
   created_at?: string;
 };
 
@@ -15,19 +19,28 @@ const AdminConservationTeams = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [search, setSearch] = useState('');
+  const [teamTreeCounts, setTeamTreeCounts] = useState<Record<string, number>>({});
+  const [teamTreeCarbon, setTeamTreeCarbon] = useState<Record<string, number>>({});
 
   // Add-Team state
   const [showAddTeamModal, setShowAddTeamModal] = useState(false);
   const [addTeamName, setAddTeamName] = useState('');
   const [addTeamDesc, setAddTeamDesc] = useState('');
+  const [addTeamEmail, setAddTeamEmail] = useState('');
+  const [addTeamContact, setAddTeamContact] = useState('');
 
   // Edit-Team state
   const [showEditTeamModal, setShowEditTeamModal] = useState(false);
   const [editTeamId, setEditTeamId] = useState<string>('');
   const [editTeamName, setEditTeamName] = useState('');
   const [editTeamDesc, setEditTeamDesc] = useState('');
+  const [editTeamEmail, setEditTeamEmail] = useState('');
+  const [editTeamContact, setEditTeamContact] = useState('');
 
   const navigate = useNavigate();
+
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [certTeam, setCertTeam] = useState<Team | null>(null);
 
   const fetchTeams = async () => {
     setLoading(true);
@@ -41,14 +54,43 @@ const AdminConservationTeams = () => {
     setLoading(false);
   };
 
+  const fetchTeamTreeCounts = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('trees')
+        .select('team_id, planted_on, count')
+        .not('team_id', 'is', null);
+      if (error) {
+        console.error('Error fetching tree counts', error);
+        return;
+      }
+      const counts: Record<string, number> = {};
+      const carbon: Record<string, number> = {};
+      for (const row of (data || [])) {
+        const tid = (row as any).team_id;
+        counts[tid] = (counts[tid] || 0) + 1;
+        const planted = (row as any).planted_on ? new Date((row as any).planted_on) : null;
+        const ageYears = !planted || Number.isNaN(planted.getTime()) ? 0 : Math.max(0, (Date.now() - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+        carbon[tid] = (carbon[tid] || 0) + ageYears * 21.77 * (Number((row as any).count) || 1);
+      }
+      setTeamTreeCounts(counts);
+      setTeamTreeCarbon(carbon);
+    } catch (e) {
+      console.error('Error fetching tree counts:', e);
+    }
+  };
+
   useEffect(() => {
     fetchTeams();
+    fetchTeamTreeCounts();
   }, []);
 
   const closeAddTeamModal = () => {
     setShowAddTeamModal(false);
     setAddTeamName('');
     setAddTeamDesc('');
+    setAddTeamEmail('');
+    setAddTeamContact('');
   };
 
   const closeEditTeamModal = () => {
@@ -56,6 +98,8 @@ const AdminConservationTeams = () => {
     setEditTeamId('');
     setEditTeamName('');
     setEditTeamDesc('');
+    setEditTeamEmail('');
+    setEditTeamContact('');
   };
 
   const createTeam = async () => {
@@ -69,6 +113,8 @@ const AdminConservationTeams = () => {
       const { error } = await supabase.from('teams').insert({
         name: addTeamName.trim(),
         description: addTeamDesc.trim() || null,
+        email: addTeamEmail.trim() || null,
+        contact: addTeamContact.trim() || null,
       });
       if (error) throw error;
       setSuccessMsg('Team created.');
@@ -94,6 +140,8 @@ const AdminConservationTeams = () => {
       const { error } = await supabase.from('teams').update({
         name: editTeamName.trim(),
         description: editTeamDesc.trim() || null,
+        email: editTeamEmail.trim() || null,
+        contact: editTeamContact.trim() || null,
       }).eq('id', editTeamId);
       if (error) throw error;
       setSuccessMsg('Team updated.');
@@ -125,10 +173,17 @@ const AdminConservationTeams = () => {
     setLoading(false);
   };
 
+  const handleCertificate = (t: Team) => {
+    setCertTeam(t);
+    setOpenMenuId(null);
+  };
+
   const openEditTeamModal = (team: Team) => {
     setEditTeamId(team.id);
     setEditTeamName(team.name);
     setEditTeamDesc(team.description || '');
+    setEditTeamEmail(team.email || '');
+    setEditTeamContact(team.contact || '');
     setShowEditTeamModal(true);
   };
 
@@ -172,6 +227,8 @@ const AdminConservationTeams = () => {
               <tr className="text-left">
                 <th className="p-2">Team Name</th>
                 <th className="p-2">Description</th>
+                <th className="p-2">Email</th>
+                <th className="p-2">Contact</th>
                 <th className="p-2">Created</th>
                 <th className="p-2">Actions</th>
               </tr>
@@ -181,21 +238,40 @@ const AdminConservationTeams = () => {
                 <tr key={t.id} className="border-t">
                   <td className="p-2 align-top">{t.name}</td>
                   <td className="p-2 align-top">{t.description || '—'}</td>
+                  <td className="p-2 align-top">{t.email || '—'}</td>
+                  <td className="p-2 align-top">{t.contact || '—'}</td>
                   <td className="p-2 align-top">{t.created_at ? new Date(t.created_at).toLocaleString() : '—'}</td>
                   <td className="p-2 align-top">
-                    <div className="flex gap-2">
+                    <div className="relative inline-block">
                       <button
-                        onClick={() => openEditTeamModal(t)}
-                        className="px-2 py-1 rounded bg-blue-600 text-white text-sm hover:bg-blue-700"
+                        onClick={() => setOpenMenuId(openMenuId === t.id ? null : t.id)}
+                        onBlur={() => setTimeout(() => setOpenMenuId(null), 150)}
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
                       >
-                        Edit
+                        <MoreVertical className="h-4 w-4" />
                       </button>
-                      <button
-                        onClick={() => deleteTeam(t.id)}
-                        className="px-2 py-1 rounded bg-red-600 text-white text-sm hover:bg-red-700"
-                      >
-                        Delete
-                      </button>
+                      {openMenuId === t.id && (
+                        <div className="absolute right-0 top-8 z-20 w-40 bg-white rounded-xl shadow-lg border border-gray-200 py-1 text-left">
+                          <button
+                            onClick={() => { openEditTeamModal(t); setOpenMenuId(null); }}
+                            className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                          >
+                            <Edit className="h-3.5 w-3.5 mr-2" /> Edit
+                          </button>
+                          <button
+                            onClick={() => { handleCertificate(t); }}
+                            className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                          >
+                            <Mail className="h-3.5 w-3.5 mr-2" /> Certificate
+                          </button>
+                          <button
+                            onClick={() => { deleteTeam(t.id); setOpenMenuId(null); }}
+                            className="w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                          >
+                            <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -230,6 +306,25 @@ const AdminConservationTeams = () => {
                   placeholder="Describe this planting team"
                 />
               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email (optional)</label>
+                <input
+                  value={addTeamEmail}
+                  onChange={e => setAddTeamEmail(e.target.value)}
+                  className="w-full border rounded px-3 py-2"
+                  placeholder="team@example.com"
+                  type="email"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Contact / Phone (optional)</label>
+                <input
+                  value={addTeamContact}
+                  onChange={e => setAddTeamContact(e.target.value)}
+                  className="w-full border rounded px-3 py-2"
+                  placeholder="+256 xxx xxx xxx"
+                />
+              </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
               <button onClick={closeAddTeamModal} className="px-4 py-2 rounded border">Cancel</button>
@@ -262,11 +357,53 @@ const AdminConservationTeams = () => {
                   className="w-full border rounded px-3 py-2"
                 />
               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email (optional)</label>
+                <input
+                  value={editTeamEmail}
+                  onChange={e => setEditTeamEmail(e.target.value)}
+                  className="w-full border rounded px-3 py-2"
+                  type="email"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Contact / Phone (optional)</label>
+                <input
+                  value={editTeamContact}
+                  onChange={e => setEditTeamContact(e.target.value)}
+                  className="w-full border rounded px-3 py-2"
+                />
+              </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
               <button onClick={closeEditTeamModal} className="px-4 py-2 rounded border">Cancel</button>
               <button onClick={updateTeam} className="px-4 py-2 rounded bg-blue-600 text-white">Save Changes</button>
             </div>
+          </div>
+        </div>
+      )}
+      {certTeam && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black opacity-40" onClick={() => setCertTeam(null)} />
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative z-10 max-h-[85vh] overflow-y-auto">
+            <button
+              type="button"
+              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
+              onClick={() => setCertTeam(null)}
+            >
+              ✕
+            </button>
+            <DigitalTreeCertificate
+              treeId={certTeam.id}
+              species={certTeam.name}
+              planterName={certTeam.name}
+              teamName={certTeam.name}
+              viewType="team"
+              coordinates="—"
+              plantedDate={certTeam.created_at || '—'}
+              co2OffsetKg={teamTreeCarbon[certTeam.id] || 0}
+              totalTrees={teamTreeCounts[certTeam.id] || 0}
+            />
           </div>
         </div>
       )}

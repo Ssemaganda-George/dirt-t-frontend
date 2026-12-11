@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../../lib/supabaseClient';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import { MoreVertical, Edit, Trash2, Award, Mail } from 'lucide-react';
+import DigitalTreeCertificate from '../../../components/DigitalTreeCertificate';
 
 type Tree = {
   id: string;
@@ -18,6 +20,7 @@ type Tree = {
   approved?: boolean;
   created_at?: string;
   booking_id?: string;
+  count?: number;
 };
 
 const AdminConservationTrees = () => {
@@ -42,6 +45,8 @@ const AdminConservationTrees = () => {
   const [editBookingSearch, setEditBookingSearch] = useState('');
   const [editBookingResults, setEditBookingResults] = useState<any[]>([]);
   const [editSelectedBooking, setEditSelectedBooking] = useState<any | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [certTree, setCertTree] = useState<Tree | null>(null);
 
   const fetchTrees = async () => {
     setLoading(true);
@@ -120,6 +125,18 @@ const AdminConservationTrees = () => {
       setTimeout(() => setSuccessMsg(''), 6000);
       fetchTrees();
     }
+  };
+
+  const getTreeCarbonKg = (tree: Tree) => {
+    const planted = tree.planted_on ? new Date(tree.planted_on) : null;
+    if (!planted || Number.isNaN(planted.getTime())) return 0;
+    const ageYears = Math.max(0, (Date.now() - planted.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+    return ageYears * 21.77 * (Number(tree.count) || 1);
+  };
+
+  const handleCertificate = (t: Tree) => {
+    setCertTree(t);
+    setOpenMenuId(null);
   };
 
   const openEdit = (t: Tree) => {
@@ -524,10 +541,42 @@ const AdminConservationTrees = () => {
                   </td>
                   <td className="p-2 align-top">{t.approved ? 'Yes' : 'No'}</td>
                   <td className="p-2 align-top">
-                    <div className="flex gap-2">
-                      <button onClick={() => toggleApprove(t.id, t.approved)} className="px-2 py-1 rounded bg-blue-600 text-white text-sm">{t.approved ? 'Unapprove' : 'Approve'}</button>
-                      <button onClick={() => openEdit(t)} className="px-2 py-1 rounded border text-sm">Edit</button>
-                      <button onClick={() => removeTree(t.id)} className="px-2 py-1 rounded border text-sm">Delete</button>
+                    <div className="relative inline-block">
+                      <button
+                        onClick={() => setOpenMenuId(openMenuId === t.id ? null : t.id)}
+                        onBlur={() => setTimeout(() => setOpenMenuId(null), 150)}
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </button>
+                      {openMenuId === t.id && (
+                        <div className="absolute right-0 top-8 z-20 w-40 bg-white rounded-xl shadow-lg border border-gray-200 py-1 text-left">
+                          <button
+                            onClick={() => { toggleApprove(t.id, t.approved); setOpenMenuId(null); }}
+                            className={`w-full px-4 py-2 text-sm transition-colors ${t.approved ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'}`}
+                          >
+                            <Award className="h-3.5 w-3.5 mr-2" />{t.approved ? ' Unapprove' : ' Approve'}
+                          </button>
+                          <button
+                            onClick={() => { openEdit(t); setOpenMenuId(null); }}
+                            className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                          >
+                            <Edit className="h-3.5 w-3.5 mr-2" /> Edit
+                          </button>
+                          <button
+                            onClick={() => { handleCertificate(t); }}
+                            className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                          >
+                            <Mail className="h-3.5 w-3.5 mr-2" /> Certificate
+                          </button>
+                          <button
+                            onClick={() => { removeTree(t.id); setOpenMenuId(null); }}
+                            className="w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                          >
+                            <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -624,6 +673,31 @@ const AdminConservationTrees = () => {
               <button onClick={closeEdit} className="px-3 py-2 rounded border">Cancel</button>
               <button onClick={saveEdit} className="px-3 py-2 rounded bg-green-600 text-white">Save changes</button>
             </div>
+          </div>
+        </div>
+      )}
+      {certTree && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black opacity-40" onClick={() => setCertTree(null)} />
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative z-10 max-h-[85vh] overflow-y-auto">
+            <button
+              type="button"
+              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
+              onClick={() => setCertTree(null)}
+            >
+              ✕
+            </button>
+            <h2 className="text-lg font-semibold mb-4">Tree Certificate — {certTree.external_id || certTree.id}</h2>
+            <DigitalTreeCertificate
+              treeId={certTree.external_id || certTree.id}
+              species={certTree.species}
+              planterName={certTree.planted_by}
+              teamName={addTeams.find((t: { id: string }) => t.id === certTree.team_id)?.name || undefined}
+              coordinates={`${certTree.latitude?.toFixed(4)}, ${certTree.longitude?.toFixed(4)}`}
+              plantedDate={certTree.planted_on || '—'}
+              co2OffsetKg={getTreeCarbonKg(certTree)}
+              totalTrees={1}
+            />
           </div>
         </div>
       )}

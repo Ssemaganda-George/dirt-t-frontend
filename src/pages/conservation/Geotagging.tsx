@@ -316,6 +316,15 @@ const GeotaggingPage = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const treeId = params.get('tree');
+    if (treeId) {
+      setTrackingId(treeId);
+      handleTreeIdSearch(treeId);
+    }
+  }, []);
+
   const formatAgeText = (plantedOn: string | Date) => {
     const planted = new Date(plantedOn);
     if (Number.isNaN(planted.getTime())) return 'Unknown';
