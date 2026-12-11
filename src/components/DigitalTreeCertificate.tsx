@@ -213,7 +213,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                     : 'Multi-Species Reforestation Cohort'}
                 </h3>
                 <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
-                  {speciesList.length > 0 ? `${speciesList.length} Species` : `${totalTrees} Trees`} • {totalTrees} Verified Planting Records
+                  {speciesList.length > 0 ? `${speciesList.length} Species` : `${totalTrees} Trees`}
                 </p>
               </div>
               <div className="flex items-start gap-4 text-right shrink-0">
@@ -242,7 +242,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 <span className="inline-block text-[10px] font-semibold tracking-[0.12em] text-[#15803D] uppercase mb-1">
                   Certificate of Geotagged Impact
                 </span>
-                <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">
+                <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">
                   {species}
                 </h3>
                 <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
@@ -282,7 +282,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                       VERIFIED CONSERVATION PARTNER
                     </span>
                   </div>
-                  <p className="text-lg font-bold text-slate-900 leading-snug mb-3 flex-shrink-0 whitespace-nowrap">
+                  <p className={isTeam ? 'text-2xl font-black text-slate-900 leading-tight mb-3 flex-shrink-0 truncate' : 'text-3xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0 whitespace-nowrap'}>
                     {planterName}
                   </p>
                   <p className="text-xs text-slate-500 mb-3 flex-shrink-0 uppercase tracking-[0.12em]">
@@ -305,7 +305,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                       Certified Conservation & Sustainability Ambassador
                     </span>
                   </div>
-                  <p className="text-2xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0">{planterName}</p>
+                  <p className="text-3xl font-black text-slate-900 leading-snug mb-3 flex-shrink-0">{planterName}</p>
                   {teamName && (
                     <p className="text-sm text-slate-500 mb-3 flex-shrink-0">From {teamName}</p>
                   )}
@@ -377,11 +377,17 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                 <div className="flex items-center gap-2 mb-2 flex-shrink-0">
                   <ShieldCheck className="h-4 w-4 text-[#0F5132]" />
                   <span className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
-                    ANNUAL CARBON SEQUESTRATION
+                    CO₂ ABSORBED
                   </span>
                 </div>
                 <p className="text-sm font-semibold text-[#0F5132] flex-shrink-0 whitespace-nowrap">
                   ~{Math.round(21.77 * totalTrees)} kg CO₂ / yr
+                </p>
+                <p className="text-[10px] text-slate-500 mt-1 flex-shrink-0 uppercase tracking-[0.12em]">
+                  Projected Annual Sequestration
+                </p>
+                <p className="text-[10px] text-slate-500 mt-0.5 flex-shrink-0 uppercase tracking-[0.12em]">
+                  Biodiversity & Watershed Impact
                 </p>
               </div>
             ) : (

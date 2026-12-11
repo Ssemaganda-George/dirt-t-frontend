@@ -100,7 +100,7 @@ const AdminConservationTeams = () => {
       setTeamTreeCarbon(carbon);
       setTeamSpecies(Object.fromEntries(Object.entries(speciesMap).map(([k, v]) => [k, Array.from(v)])));
       setTeamPlantersCount(Object.fromEntries(Object.entries(plantersMap).map(([k, v]) => [k, v.size])));
-      setTeamSitesCount(Object.fromEntries(Object.entries(sitesMap).map(([k, v]) => [k, v.size])));
+      setTeamSitesCount(Object.fromEntries(Object.entries(sitesMap).map(([k, v]) => [k, Math.max(v.size, counts[k] || 0)])));
     } catch (e) {
       console.error('Error fetching tree counts:', e);
     }
@@ -432,7 +432,7 @@ const AdminConservationTeams = () => {
                 totalTrees={teamTreeCounts[certTeam.id] || 0}
                 speciesList={teamSpecies[certTeam.id] || []}
                 uniquePlantersCount={teamPlantersCount[certTeam.id] || 1}
-                siteCount={teamSitesCount[certTeam.id] || 1}
+                siteCount={teamSitesCount[certTeam.id] || teamTreeCounts[certTeam.id] || 1}
               />
             </div>
           </div>
