@@ -135,7 +135,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
     const indigenous = ['musambya', 'markhamia lutea', 'ficus natalensis', 'prunus africana', 'mahogany'];
     const agroforestry = ['avocado', 'ovacado', 'mango', 'jackfruit', 'guava', 'lemon', 'soursop', 'java plum', 'jambula'];
     if (indigenous.includes(s)) return 'INDIGENOUS CANOPY & BIODIVERSITY SPECIES';
-    if (agroforestry.includes(s)) return 'AGROFORESTRY & COMMUNITY LIVELIHOOD SPECIES';
+    if (agroforestry.includes(s)) return 'AGROFORESTRY & COMMUNITY LIVELIHOOD TREE SPECIES';
     return 'CONSERVATION & CANOPY SHADE SPECIES';
   };
 
@@ -267,25 +267,11 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           ) : (
             <div className="flex items-start justify-between gap-4 mb-4">
               <div className="flex-1 min-w-0">
-                <span className="inline-block text-[10px] font-semibold tracking-[0.12em] text-[#15803D] uppercase mb-1">
-                  Certificate of Geotagged Impact
-                </span>
-                <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-1 whitespace-nowrap">
-                  {certSpeciesList.length > 0 ? certSpeciesList.join(', ') : (species || 'Tree')}
-                </h3>
-                <p className="text-sm text-slate-500 uppercase tracking-[0.12em]">
-                  {getSpeciesClassification(certSpeciesList[0] || species || '')}
+                <p className="text-[10px] text-slate-500 uppercase tracking-[0.12em] mb-2">
+                  Certificate of Geotagged Impact for appreciation of planting {getSpeciesClassification(certSpeciesList[0] || species || '')} BY:
                 </p>
               </div>
-              <div className="flex items-start gap-4 text-right shrink-0">
-                <div>
-                  <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
-                    TREE ID
-                  </span>
-                  <span className="font-mono text-base font-bold leading-snug text-slate-900 whitespace-nowrap shrink-0 tabular-nums">
-                    {certTreeId}
-                  </span>
-                </div>
+            <div className="flex items-start gap-4 text-right shrink-0">
                 <div className="w-px h-12 bg-slate-200 mx-2 shrink-0" />
                 <div>
                   <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase whitespace-nowrap">
