@@ -204,7 +204,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         </svg>
 
         {/* Diagonal watermark */}
-        <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden select-none" style={{ opacity: 0.04 }}>
+        <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden select-none" style={{ opacity: 0.08 }}>
           <div className="text-[8rem] font-black text-[#0F5132] transform -rotate-45 tracking-[0.15em] whitespace-nowrap select-none" aria-hidden="true">
             DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS
           </div>
@@ -217,7 +217,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         {/* Header */}
         <div className="relative z-10 bg-[#FAF9F5] px-6 pt-6 pb-4 border-b border-[#0F5132]/20">
           <div className="flex items-center justify-center gap-3 mb-3">
-            <img src="/images/logo.png" alt="DirtTrails Conservation" className="h-10 w-16 rounded-lg shadow-lg" />
+            <img src="/images/logo.png" alt="DirtTrails Conservation" className="h-10 w-24 rounded-lg shadow-lg" />
             <div>
               <h2 className="text-base font-bold tracking-[0.2em] text-[#0F5132] uppercase text-center mt-0 mb-0">
                 DIRTTRAILS CONSERVATION Certificate
