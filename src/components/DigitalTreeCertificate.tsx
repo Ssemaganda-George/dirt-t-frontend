@@ -153,8 +153,8 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
     if (modal) { (modal as HTMLElement).scrollTop = 0; }
 
     const canvas = await html2canvas(el, {
-      windowWidth: 794,
-      scale: 2,
+      windowWidth: 1588,
+      scale: 4,
       useCORS: true,
       backgroundColor: '#FAF9F5',
       logging: false,
@@ -210,7 +210,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         {/* Header */}
         <div className="relative z-10 bg-[#FAF9F5] px-6 pt-6 pb-4 border-b border-[#0F5132]/20">
           <div className="flex items-center justify-center gap-3 mb-3">
-            <img src="/images/logo.png" alt="DirtTrails Conservation" className="h-10 w-10 rounded-lg shadow-lg" />
+            <img src="/images/logo.png" alt="DirtTrails Conservation" className="h-10 w-16 rounded-lg shadow-lg" />
             <div>
               <h2 className="text-base font-bold tracking-[0.2em] text-[#0F5132] uppercase text-center mt-0 mb-0">
                 DIRTTRAILS CONSERVATION Certificate
