@@ -210,14 +210,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         {/* Header */}
         <div className="relative z-10 bg-[#FAF9F5] px-6 pt-6 pb-4 border-b border-[#0F5132]/20">
           <div className="flex items-center justify-center gap-3 mb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#15803D] text-white shadow-lg">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2L15 9H9L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M12 22L9 15H15L12 22Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M3 12L9 12L9 18L3 18L3 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M15 12L21 12L21 18L15 18L15 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
+            <img src="/images/logo.png" alt="DirtTrails Conservation" className="h-10 w-10 rounded-lg shadow-lg" />
             <div>
               <h2 className="text-base font-bold tracking-[0.2em] text-[#0F5132] uppercase text-center mt-0 mb-0">
                 DIRTTRAILS CONSERVATION Certificate
