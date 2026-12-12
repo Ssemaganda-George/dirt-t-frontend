@@ -204,7 +204,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
         </svg>
 
         {/* Diagonal watermark */}
-        <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden select-none" style={{ opacity: 0.08 }}>
+        <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden select-none" style={{ opacity: 0.05 }}>
           <div className="text-[8rem] font-black text-[#0F5132] transform -rotate-45 tracking-[0.15em] whitespace-nowrap select-none" aria-hidden="true">
             DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS
           </div>
