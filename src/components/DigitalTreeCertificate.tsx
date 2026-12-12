@@ -203,6 +203,13 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           <path d="M80 20 Q120 50 80 80 Q40 50 80 20 Z" fill="#15803D" opacity={0.6} />
         </svg>
 
+        {/* Diagonal watermark */}
+        <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden select-none" style={{ opacity: 0.04 }}>
+          <div className="text-[8rem] font-black text-[#0F5132] transform -rotate-45 tracking-[0.15em] whitespace-nowrap select-none" aria-hidden="true">
+            DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS DIRT-TRAILS
+          </div>
+        </div>
+
         {/* Outer emerald frame */}
         <div className="absolute inset-0 border-4 border-[#0F5132]/20 rounded-[16px] pointer-events-none z-0" />
         <div className="absolute inset-[8px] border-[#0F5132]/10 rounded-[20px] pointer-events-none z-0" />
