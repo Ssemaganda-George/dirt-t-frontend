@@ -153,8 +153,8 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
     if (modal) { (modal as HTMLElement).scrollTop = 0; }
 
     const canvas = await html2canvas(el, {
-      windowWidth: 1588,
-      scale: 4,
+      windowWidth: 794,
+      scale: 2,
       useCORS: true,
       backgroundColor: '#FAF9F5',
       logging: false,
