@@ -453,8 +453,8 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
                   </thead>
                   <tbody>
                     {treeItems.map((t, i) => {
-                      const lat = t.latitude != null ? t.latitude.toFixed(4) : '—';
-                      const lng = t.longitude != null ? t.longitude.toFixed(4) : '—';
+                      const lat = t.latitude != null ? t.latitude : '—';
+                      const lng = t.longitude != null ? t.longitude : '—';
                       return (
                         <tr key={i} className="border-t border-slate-100">
                           <td className="px-4 py-3 font-mono font-bold text-base text-slate-900">{t.external_id || `TREE-${i + 1}`}</td>
@@ -511,7 +511,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
           <div className="flex justify-between items-start gap-6">
             <div className="flex-1 flex flex-col items-start">
               <div className="h-12 flex items-end justify-start" />
-              <div className="flex items-start justify-start border-t border-slate-300 pt-3 w-48 mb-2" />
+              <img src="/signatures/gerald-signature.jpg" alt="Ariho Gerald signature" className="w-48 h-12 object-contain mb-2" />
               <p className="text-lg font-bold text-slate-900 uppercase tracking-wider mb-1">
                 Ariho Gerald
               </p>
@@ -521,7 +521,7 @@ export const DigitalTreeCertificate: React.FC<TreeCertificateProps> = ({
             </div>
             <div className="flex-1 flex flex-col items-start">
               <div className="h-12 flex items-end justify-start" />
-              <div className="flex items-start justify-start border-t border-slate-300 pt-3 w-48 mb-2" />
+              <img src="/signatures/PHOTO-2026-12-13-23-35-56.jpg" alt="Mutatina Pascal signature" className="w-48 h-12 object-contain mb-2" />
               <p className="text-lg font-bold text-slate-900 uppercase tracking-wider mb-1">
                 Mutatina Pascal
               </p>
